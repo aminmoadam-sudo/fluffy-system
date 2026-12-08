@@ -138,14 +138,15 @@ public video URL is needed (to confirm in phase 4).
 **Revised phases:** 0 Setup → 1 Ideas engine → 2 **Talking-head editor** → 3 Drive inbox/outbox →
 4 API posting + 72 h review → 5 Morning schedule + Notion tracker.
 
+- **Repo:** lives in `fluffy-system/reels/`, next to the sales app.
+- **Brand:** Growth Ops for coaches, @aminctp, 1 reel/day, 7:00 Eastern, keyword `$100k` (see `brand/niche.md`).
+
 **Still needed from you:**
-1. **Niche + viewer** (one line each).
-2. **Watchlist:** 10–30 Instagram/YouTube accounts your size or a little ahead.
-3. **Volume:** reels per day to aim for (suggest 1–2 while filming is new).
-4. **Timezone** for the 7:00 run.
-5. **Repo:** keep this in `fluffy-system/reels/` (next to the sales app) or move it to its own private repo (recommended).
-6. **3–5 of your own scripts or captions** (for `voice.md`) and, if you have them, your **5 best + 2 flopped reels**
+1. **Watchlist:** 10–30 Instagram/YouTube accounts your size or a little ahead.
+2. **Instagram API token**, entered through the secure form.
+3. **3–5 of your own scripts or captions** (for `voice.md`) and, if you have them, your **5 best + 2 flopped reels**
    (to build STYLE.md from your own winners).
+4. Your training material on finding outliers.
 
 ## 6. Accounts and keys
 - Instagram professional account (Creator/Business) linked to a Facebook Page, plus a Meta app for the Graph API
