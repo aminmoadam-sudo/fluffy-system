@@ -115,21 +115,43 @@ Start with phase 1 + 2. That's the shortest path to "a reel every day".
 
 ---
 
-## 5. Decisions needed from you
-1. **Niche + viewer** (one line each), and 10–30 watchlist accounts.
-2. **Format:** faceless, talking head, or both.
-3. **Where it runs:** this cloud setup on a schedule (works from your phone) or your own computer.
-4. **Volume:** reels per day to aim for (start with 1–3, scale toward 5–8).
-5. **Posting:** API auto-post after approval, or Claude prepares and you post by hand.
-6. **Voice (faceless):** ElevenLabs (paid, your cloned voice) or free local TTS.
-7. **Repo:** keep this in `fluffy-system/reels/` or move it to its own private repo.
-8. **Your timezone** for the morning run.
+## 5. Decisions
+
+**Locked (Dec 8, 2026):**
+- **Format: talking head.** You film one vertical take a day on your phone; Claude does everything else.
+  The faceless track (D, faceless) is dropped for now, and so is TTS: the voice is your own recording.
+- **Runs in the cloud, on a schedule.** No computer needs to be on. You work from the Claude app on your phone.
+- **Posting: auto-post through the official Instagram API**, only the videos you approve by number.
+
+**How footage gets to the cloud:** a Google Drive folder `Reels/Inbox` (connected). You film, then upload from
+your phone. The daily run picks up new takes, edits them, and puts `final.mp4` + cover + caption into
+`Reels/Ready`. After you approve, it posts through the Graph API. Reels support direct resumable upload, so no
+public video URL is needed (to confirm in phase 4).
+
+**Revised daily flow:**
+1. 7:00: outlier report + 72 h review → pick list sent to you.
+2. You pick 1–3 → Claude sends breakdowns + scripts (3 hooks each), formatted to read off your phone.
+3. You film and drop the takes into `Reels/Inbox`.
+4. Claude edits (cuts, captions, hook text, zooms, loudness) → 6 stills for a quick check → final render → `Reels/Ready`.
+5. You reply "post 1 and 2" → posted. 72 h later the numbers feed tomorrow's picks.
+
+**Revised phases:** 0 Setup → 1 Ideas engine → 2 **Talking-head editor** → 3 Drive inbox/outbox →
+4 API posting + 72 h review → 5 Morning schedule + Notion tracker.
+
+**Still needed from you:**
+1. **Niche + viewer** (one line each).
+2. **Watchlist:** 10–30 Instagram/YouTube accounts your size or a little ahead.
+3. **Volume:** reels per day to aim for (suggest 1–2 while filming is new).
+4. **Timezone** for the 7:00 run.
+5. **Repo:** keep this in `fluffy-system/reels/` (next to the sales app) or move it to its own private repo (recommended).
+6. **3–5 of your own scripts or captions** (for `voice.md`) and, if you have them, your **5 best + 2 flopped reels**
+   (to build STYLE.md from your own winners).
 
 ## 6. Accounts and keys
 - Instagram professional account (Creator/Business) linked to a Facebook Page, plus a Meta app for the Graph API
   token (renews about every 60 days). This drives both outliers and posting.
-- Optional: ElevenLabs key, ManyChat Pro (comment-keyword DMs), Sandcastles.
-- Network: the cloud environment needs `graph.facebook.com`, YouTube and video CDN hosts, and `api.elevenlabs.io`
+- Optional: ManyChat Pro (comment-keyword DMs), Sandcastles.
+- Network: the cloud environment needs `graph.facebook.com`, YouTube and video CDN hosts
   allowed. Some CDNs need wildcard hosts, which you set in environment settings.
 
 ## 7. Risks and rules
