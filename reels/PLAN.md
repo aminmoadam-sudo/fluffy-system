@@ -121,7 +121,8 @@ Start with phase 1 + 2. That's the shortest path to "a reel every day".
 - **Format: talking head.** You film one vertical take a day on your phone; Claude does everything else.
   The faceless track (D, faceless) is dropped for now, and so is TTS: the voice is your own recording.
 - **Runs in the cloud, on a schedule.** No computer needs to be on. You work from the Claude app on your phone.
-- **Posting: auto-post through the official Instagram API**, only the videos you approve by number.
+- **Posting: manual.** Claude delivers `final.mp4`, cover and caption (opening with `$100k`) to `Reels/Ready`;
+  you post it yourself with Trial turned on. (Changed Dec 8, 2026, from API auto-posting.)
 
 **How footage gets to the cloud:** a Google Drive folder `Reels/Inbox` (connected). You film, then upload from
 your phone. The daily run picks up new takes, edits them, and puts `final.mp4` + cover + caption into
@@ -133,10 +134,10 @@ public video URL is needed (to confirm in phase 4).
 2. You pick 1–3 → Claude sends breakdowns + scripts (3 hooks each), formatted to read off your phone.
 3. You film and drop the takes into `Reels/Inbox`.
 4. Claude edits (cuts, captions, hook text, zooms, loudness) → 6 stills for a quick check → final render → `Reels/Ready`.
-5. You reply "post 1 and 2" → posted. 72 h later the numbers feed tomorrow's picks.
+5. You post it from your phone (Trial on). 72 h later you send the numbers (or an Insights screenshot), and they feed tomorrow's picks.
 
 **Revised phases:** 0 Setup → 1 Ideas engine → 2 **Talking-head editor** → 3 Drive inbox/outbox →
-4 API posting + 72 h review → 5 Morning schedule + Notion tracker.
+4 Posting checklist + 72 h review → 5 Morning schedule + Notion tracker.
 
 - **Repo:** lives in `fluffy-system/reels/`, next to the sales app.
 - **Brand:** Growth Ops for coaches, @aminctp, 1 reel/day, 7:00 Eastern, keyword `$100k` (see `brand/niche.md`).
