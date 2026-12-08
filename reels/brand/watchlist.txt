@@ -1,0 +1,9 @@
+# One account per line: Instagram handle (or profile URL) or YouTube channel URL, optional group tag.
+# Groups: core (5K–100K, talks to coaches), stretch (100K+), adjacent (same viewer, nearby topic).
+@sooweigoh
+@theaymanarab
+@muheezwbl
+@louisappert_
+@preston.chambers1
+@lluke.robinson
+@josh_agbisit
