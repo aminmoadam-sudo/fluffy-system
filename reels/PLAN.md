@@ -1,0 +1,139 @@
+# Daily Reels System: Plan
+
+Goal: at least one finished reel, ready to post, **every day**. Claude does the work; you make two
+calls a day: which ideas to make, and which videos go up.
+
+Source: the free guide "How Claude runs my Instagram" (Omar, @omarontape), which reports 7.2M views and
+31.7K follows in 28 days with this loop. Its paid kit (Reel Machine, $97) is the same loop already packaged.
+This plan builds our own version from the free guide. It doesn't copy the kit.
+
+---
+
+## 1. The daily loop
+
+| # | Step | Who | When | Output |
+|---|------|-----|------|--------|
+| 1 | **Find outliers**: videos in your niche that did ≥5× their account's median, ≥25K views, ≤14 days old | Claude (scheduled) | 7:00 | `daily/YYYY-MM-DD/outliers.md`: new outliers first, earlier ones re-scored |
+| 2 | **Pick**: you choose 1–3 ideas | **You** ✋ | morning | ticked list |
+| 3 | **Break down + script**: why it worked (hook, beats, pace, captions), then your version of the idea in your voice | Claude | after pick | `breakdown.md`, `script.md` (3 hook options) |
+| 4 | **Produce**: voiceover or your take, edit, captions, hook text, cover, caption with comment keyword | Claude (+ you film if talking-head) | midday | `final.mp4`, `cover.jpg`, `caption.txt` |
+| 5 | **Approve + post** as a trial reel | **You** ✋ then Claude/you | afternoon | post log |
+| 6 | **72-hour review**: read the numbers, make more of what won, re-hook what lost | Claude (scheduled) | daily | `reviews/…md` → feeds tomorrow's step 1 |
+
+Nothing is posted without your OK.
+
+---
+
+## 2. Components to build
+
+### A. Outlier finder (`reels/tools/outliers/`)
+- `watchlist.txt`: 10–30 accounts your size or a little ahead (not giants), posting weekly, same viewer as you.
+- **Source 1, YouTube Shorts (free, no setup):** `yt-dlp --flat-playlist` lists each channel's last 30 Shorts
+  with views and dates, without downloading.
+- **Source 2, Instagram (free, official):** the Graph API **Business Discovery** lookup with your own
+  professional account's token. It reads public reels of the accounts you name. No logged-in browsing or scraping,
+  which can get your account restricted.
+- Optional paid: Sandcastles connector (finds creators you don't know yet, covers all three platforms).
+- Logic: median views per account → multiple = views ÷ median → filter (≥5×, ≥25K, ≤14 d) → rank →
+  mark *new* vs *seen before* → re-score earlier finds ("still climbing?"). State in `outliers/seen.json`.
+
+### B. Breakdown tool (`reels/tools/breakdown/`)
+- Download once (no login, no cookies) → `ffmpeg` stills (every 0.5 s for the first 3 s, every cut, 2/s overall)
+  → `faster-whisper` transcript with word timings → measured cuts per 10 s and words per minute.
+- Writes `breakdown.md`: format, hook (spoken line, on-screen text, hook type), beats with timestamps,
+  edit style, 2–3 reasons it worked, CTA. Measured facts are kept separate from judgment calls.
+
+### C. Script writer (Claude skill + `reels/brand/`)
+- `brand/voice.md`: 3–5 of your own scripts or captions so Claude writes in your words.
+- `brand/niche.md`: niche, viewer, offers, comment keyword(s), and claims that are true for you.
+- Output: same idea and same beats, in your words. `{{number}}` placeholders wherever a fact is needed from you.
+  One sentence per line, 3 hook options, plus a "stranger test" on each hook (would a stranger stop scrolling?).
+- Rule: **copy the idea and the structure, never the footage, audio, logo or exact wording.**
+
+### D. Production: one pipeline, two formats
+Shared: `brand/STYLE.md`, the house style as numeric rules: caption words, case, font, size, colour, outline,
+position; hook text; cuts per 10 s; longest pause; zooms; music level. Every correction you give is written back
+into it ("captions too low" → new rule).
+**Day-one safe-zone rule:** on 1080×1920, keep text out of the top 13%, out of the bottom 25%, and away from
+the right-edge buttons. Never cover eyes or mouth.
+
+- **Faceless (no camera):** script → voiceover (ElevenLabs if you want your cloned voice, otherwise a free local
+  TTS) → word timings → scene graphics per line (HTML/CSS frames rendered to video, or ffmpeg drawtext/overlay)
+  → captions → music bed → master to −14 LUFS → 1080×1920 MP4.
+- **Talking head (you film one vertical take):** cut silences, fillers and retakes without clipping words →
+  re-transcribe and confirm every scripted word survived → word-timed captions, hook text, punch-in zooms →
+  loudness master.
+- Always: render **6 stills first**, check faces and safe zones, show them before the full export.
+- Cover: frame + short title. Caption: opens with the comment keyword (for ManyChat-style DM automation).
+
+### E. Posting + analytics (`reels/tools/publish/`)
+- Recommended: **Instagram Graph API content publishing** (official) for Reels, after you approve each video by
+  number ("post 1 and 3"). It needs a Business/Creator account linked to a Facebook Page and a public URL for the
+  video file. *To verify during build: whether the API exposes the "trial reel" option for your account.
+  If it doesn't, Claude prepares everything and you tap Post with Trial on.*
+- Instagram caps trial reels at 240 per 30 days (about 8/day).
+- 72 h after each post, the Insights API pulls views, likes, comments, shares and saves into `reviews/`. Winners
+  get 3 new idea variants, losers get 3 new hooks to retest the same clip.
+
+### F. The daily run (orchestration)
+- A `/run-my-day` skill chains A → (✋ pick) → B → C → D → (✋ approve) → E.
+- A **scheduled task** fires every morning: it runs the outlier report and the 72 h review, then messages you the
+  pick list. After you reply with picks, the rest runs.
+- Content tracker: a Notion database (connected) with one row per reel. Status goes
+  Idea → Picked → Scripted → Rendered → Approved → Posted → Reviewed. Video files go in Google Drive
+  (connected), not git.
+
+---
+
+## 3. Repo layout
+
+```
+reels/
+  PLAN.md
+  brand/        niche.md  voice.md  STYLE.md  watchlist.txt
+  tools/        outliers/  breakdown/  produce/  publish/  (Python + ffmpeg, with tests)
+  skills/       run-my-day, breakdown, script, edit, review  (Claude Code skills)
+  daily/        YYYY-MM-DD/ outliers.md, picks, scripts, renders manifest
+  reviews/
+  .env.example  IG_TOKEN, IG_USER_ID, ELEVENLABS_API_KEY (keys never committed or pasted in chat)
+```
+
+---
+
+## 4. Build phases
+
+| Phase | Delivers | You can do after it |
+|-------|----------|---------------------|
+| **0. Setup** (day 1) | niche/voice/watchlist files, starter STYLE.md, tool install, keys via secure form | — |
+| **1. Ideas engine** | outlier report (Shorts + IG), breakdown tool, script writer | get 1–3 scripted ideas every morning |
+| **2. Faceless production** | TTS + graphics + captions + cover + caption | post daily with no filming |
+| **3. Talking-head editor** | cut + captions + zooms + hook from your take | post your own face videos |
+| **4. Post + review** | API posting after approval, 72 h insights loop | closed loop: results drive tomorrow |
+| **5. Autopilot** | scheduled morning run, Notion tracker, Drive in/out folders | the system runs itself; you approve twice a day |
+
+Start with phase 1 + 2. That's the shortest path to "a reel every day".
+
+---
+
+## 5. Decisions needed from you
+1. **Niche + viewer** (one line each), and 10–30 watchlist accounts.
+2. **Format:** faceless, talking head, or both.
+3. **Where it runs:** this cloud setup on a schedule (works from your phone) or your own computer.
+4. **Volume:** reels per day to aim for (start with 1–3, scale toward 5–8).
+5. **Posting:** API auto-post after approval, or Claude prepares and you post by hand.
+6. **Voice (faceless):** ElevenLabs (paid, your cloned voice) or free local TTS.
+7. **Repo:** keep this in `fluffy-system/reels/` or move it to its own private repo.
+8. **Your timezone** for the morning run.
+
+## 6. Accounts and keys
+- Instagram professional account (Creator/Business) linked to a Facebook Page, plus a Meta app for the Graph API
+  token (renews about every 60 days). This drives both outliers and posting.
+- Optional: ElevenLabs key, ManyChat Pro (comment-keyword DMs), Sandcastles.
+- Network: the cloud environment needs `graph.facebook.com`, YouTube and video CDN hosts, and `api.elevenlabs.io`
+  allowed. Some CDNs need wildcard hosts, which you set in environment settings.
+
+## 7. Risks and rules
+- Claude can't watch or listen. Its checks are transcripts, measurements and stills, so your eyes are the final review.
+- No automated logged-in browsing of Instagram. Official API only.
+- Use music only if you have the rights to it. Never reuse another creator's footage, voice or exact words.
+- Plan usage: a full video can use a good part of a day's Pro allowance. Max gives more room for several reels a day.
