@@ -1,43 +1,61 @@
 # One account per line: Instagram handle (or profile URL) or YouTube channel URL, optional group tag.
-# Groups: core (5K–100K, talks to coaches), stretch (100K+), adjacent (same viewer, nearby topic).
-# 40 Instagram accounts in the Sandcastles watchlist (Dec 18, 2026). The 7 you chose first, then 33 similar coaching / scaling / ops creators.
-sooweigoh
-theaymanarab
-muheezwbl
-louisappert_
-preston.chambers1
-lluke.robinson
-josh_agbisit
-build.withcrystal
-kendallstrampel
-willia_mbrown
-jaylenfeliciano
-mike_crowson
-iambrandonforbes
-officialjoelkaplan
-gabenovictim
-shaqirhussyin
-theharryneedham
-approvedbybrooks
-thejoshchang
-nebihamena
-willnelson_coach_
-willchangelives
-jeffmillermarketing
-laurahiggins
-andrilance
-sugarpunchmarketing
-losilver_
-jasonfladlien
-jamesblackwell
-coledavidtaylor
-lancebachmann
-digitaldhairya
-jeremy_pogue
-iammorgangillis
-tom__youngs
-moksh.vasant
-takimoore
-niksetting
-jtbarnett
-danmartell
+# 45 Instagram accounts in the Sandcastles watchlist (Dec 18, 2026). Sandcastles Starter caps the watchlist at 50.
+# All ADJACENT niches, no direct competitors (Packaging SOP: borrow proven ideas from nearby niches whose
+# viewers think like yours, so your audience hasn't already seen the idea from a competitor).
+# The earlier 40 coaching/scaling creators were removed on Dec 18, 2026.
+
+# Agency owners
+juliancorzoo_
+eddie
+iamcameronengland
+justinjaysaunders
+haroonkhaans
+# Ecommerce / DTC founders
+hellodeeep
+gracebeverley
+daviefogarty
+mattorlic
+ecommerceequation
+mikejonesbusiness
+# Sales and closing
+shelby.sapp
+alek.octopus
+therealnicolecruz
+theericcline
+clubcloser
+johnnyymau
+# Founder productivity and discipline
+cormachdn
+rohan_sheth
+reidseddon
+jacquesgreeff_
+treygustafson_
+# SaaS / startups
+starter_story
+hector.serrrano
+yoniman.mp4
+thethinkschool
+# Money and wealth
+samstoffel
+benkellyone
+mogullifestyle_
+rai.tryna
+taylormoney.co
+# Real estate investing
+samfasterfreedom
+fontainebrothers
+investorgirlbritt
+# Leadership and hiring
+leilahormozi
+thesamparr
+whoismandachi
+startupbell
+# Personal branding
+sam.gaudet
+calebralston
+yaseenramsey
+# AI automation
+socialtypro
+mr.paidsocial
+mercythaddeus_
+heystevetan
