@@ -4,32 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Content studio</title>
-<meta name="claude:search" content="A content studio for planning and producing Instagram reels and carousels. Type an idea and Claude drafts hooks, a talking-head script or carousel slides and a caption; each post then moves through steps from idea to posted, with approvals, trial-reel variants, a two-week calendar, an outlier ideas inbox, a brand brain and a results review. Frosted liquid-glass panels over a soft blue sky with peach clouds, with a sidebar on desktop and a bottom tab bar on a phone. Also known as a content pipeline, editorial calendar or creator dashboard.">
+<meta name="claude:search" content="A content studio for planning and producing Instagram reels and carousels. Type an idea and Claude drafts hooks, a talking-head script or carousel slides and a caption; each post then moves through steps from idea to posted, with approvals, trial-reel variants, a two-week calendar, an outlier ideas inbox, a brand brain and a results review. Frosted liquid-glass panels over a soft cloudy sky that changes with the time of day, from sunrise to midday, twilight and night, with a sidebar on desktop and a bottom tab bar on a phone. Also known as a content pipeline, editorial calendar or creator dashboard.">
+<script>{const h=new Date().getHours();document.documentElement.dataset.sky=h>=5&&h<10?"sunrise":h>=10&&h<17?"day":h>=17&&h<20?"twilight":"night"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
- --sky:linear-gradient(165deg,#4d78cf 0%,#6b93e0 30%,#8fb0ee 55%,#7097e2 78%,#4f79cf 100%);
- --c1:rgb(255 214 170/.9);--c2:rgb(255 238 222/.75);--c3:rgb(205 178 236/.6);--c4:rgb(255 196 150/.55);
- --ink:#ffffff;--mute:rgb(255 255 255/.74);--line:rgb(255 255 255/.42);
- --pane:linear-gradient(180deg,rgb(255 255 255/.24),rgb(110 140 220/.16));
+ --ink:#ffffff;--mute:rgb(255 255 255/.76);--line:rgb(255 255 255/.42);
+ --base:#5b84d6;--pane:linear-gradient(180deg,rgb(255 255 255/.24),rgb(110 140 220/.16));
  --tile:linear-gradient(180deg,rgb(255 255 255/.20),rgb(255 255 255/.08));
- --deep:#24439b;--accent:#ffcf9e;--sheet:rgb(64 96 186/.62)}
-:root[data-theme=dark]{--sky:linear-gradient(165deg,#0c1534 0%,#16265a 40%,#1f3474 70%,#101c45 100%);--c1:rgb(255 170 120/.32);--c2:rgb(255 214 190/.18);--c3:rgb(150 120 220/.30);--c4:rgb(255 150 110/.22);--pane:linear-gradient(180deg,rgb(255 255 255/.14),rgb(80 110 200/.12));--tile:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.05));--sheet:rgb(22 36 84/.7)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sky:linear-gradient(165deg,#0c1534 0%,#16265a 40%,#1f3474 70%,#101c45 100%);--c1:rgb(255 170 120/.32);--c2:rgb(255 214 190/.18);--c3:rgb(150 120 220/.30);--c4:rgb(255 150 110/.22);--pane:linear-gradient(180deg,rgb(255 255 255/.14),rgb(80 110 200/.12));--tile:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.05));--sheet:rgb(22 36 84/.7)}}
+ --deep:#24439b;--accent:#ffcf9e;--sheet:rgb(64 96 186/.62);--shade:rgb(20 40 110/.25)}
+:root[data-sky=sunrise]{--base:#b99ad0;--pane:linear-gradient(180deg,rgb(255 255 255/.26),rgb(190 120 170/.17));--deep:#6b3a7a;--accent:#ffd9a8;--sheet:rgb(140 96 168/.62);--shade:rgb(90 40 100/.28)}
+:root[data-sky=twilight]{--base:#5a4aa0;--pane:linear-gradient(180deg,rgb(255 255 255/.20),rgb(125 95 195/.18));--tile:linear-gradient(180deg,rgb(255 255 255/.17),rgb(255 255 255/.07));--deep:#42307f;--accent:#ffb39a;--sheet:rgb(72 56 140/.66);--shade:rgb(40 20 90/.32)}
+:root[data-sky=night]{--base:#0f1a45;--pane:linear-gradient(180deg,rgb(255 255 255/.14),rgb(70 90 190/.14));--tile:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.05));--deep:#1c2a66;--accent:#c9d4ff;--sheet:rgb(20 32 80/.72);--shade:rgb(0 0 30/.4)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:#5b84d6;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.sky{position:fixed;inset:0;z-index:-1;background:
- radial-gradient(60% 40% at 72% 16%,var(--c1),transparent 62%),
- radial-gradient(38% 30% at 58% 30%,var(--c2),transparent 65%),
- radial-gradient(45% 38% at 92% 46%,var(--c3),transparent 66%),
- radial-gradient(40% 32% at 18% 92%,var(--c4),transparent 70%),
- radial-gradient(1.2px 1.2px at 30% 22%,rgb(255 255 255/.8),transparent),
- radial-gradient(1px 1px at 82% 8%,rgb(255 255 255/.7),transparent),
- var(--sky)}
-h1,h2,h3{font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em;text-shadow:0 1px 18px rgb(20 40 110/.25)}
+body{background:var(--base);transition:background-color 3s;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;z-index:-1;background:var(--base)}
+.sky i{position:absolute;inset:0;opacity:0;transition:opacity 3s ease}
+:root:not([data-sky]) .sky .day,:root[data-sky=day] .sky .day,:root[data-sky=sunrise] .sky .sunrise,:root[data-sky=twilight] .sky .twilight,:root[data-sky=night] .sky .night{opacity:1}
+.sky .sunrise{background:
+ radial-gradient(16% 12% at 22% 84%,rgb(255 240 210/.95),transparent 70%),
+ radial-gradient(75% 48% at 22% 92%,rgb(255 190 140/.9),transparent 66%),
+ radial-gradient(55% 28% at 70% 22%,rgb(255 206 220/.72),transparent 65%),
+ radial-gradient(40% 22% at 46% 40%,rgb(255 230 222/.55),transparent 68%),
+ radial-gradient(46% 30% at 92% 58%,rgb(205 172 232/.5),transparent 66%),
+ radial-gradient(40% 20% at 80% 80%,rgb(255 214 190/.5),transparent 68%),
+ linear-gradient(180deg,#6f7fd0 0%,#958fd6 26%,#d3a0c8 58%,#ffbd9a 86%,#ffd3a8 100%)}
+.sky .day{background:
+ radial-gradient(60% 40% at 72% 16%,rgb(255 214 170/.9),transparent 62%),
+ radial-gradient(38% 30% at 58% 30%,rgb(255 238 222/.75),transparent 65%),
+ radial-gradient(45% 38% at 92% 46%,rgb(205 178 236/.6),transparent 66%),
+ radial-gradient(40% 32% at 18% 92%,rgb(255 196 150/.55),transparent 70%),
+ linear-gradient(165deg,#4d78cf 0%,#6b93e0 30%,#8fb0ee 55%,#7097e2 78%,#4f79cf 100%)}
+.sky .twilight{background:
+ radial-gradient(1.2px 1.2px at 18% 9%,rgb(255 255 255/.9),transparent),
+ radial-gradient(1px 1px at 64% 6%,rgb(255 255 255/.8),transparent),
+ radial-gradient(1.2px 1.2px at 88% 14%,rgb(255 255 255/.75),transparent),
+ radial-gradient(85% 42% at 50% 104%,rgb(255 140 110/.8),transparent 66%),
+ radial-gradient(52% 24% at 76% 70%,rgb(255 172 150/.5),transparent 66%),
+ radial-gradient(56% 30% at 28% 36%,rgb(172 140 232/.5),transparent 65%),
+ radial-gradient(42% 24% at 80% 26%,rgb(232 160 212/.42),transparent 66%),
+ radial-gradient(40% 22% at 20% 70%,rgb(240 150 170/.35),transparent 68%),
+ linear-gradient(180deg,#2c3a8c 0%,#4a4aa6 30%,#8760b0 58%,#d27fa0 82%,#f2a08a 100%)}
+.sky .night{background:
+ radial-gradient(circle at 58% 8%,#fffaf0 0,#fffaf0 22px,transparent 24px),
+ radial-gradient(18% 14% at 58% 8%,rgb(215 222 255/.4),transparent 70%),
+ radial-gradient(1.3px 1.3px at 12% 10%,#fff,transparent),radial-gradient(1px 1px at 24% 26%,rgb(255 255 255/.8),transparent),
+ radial-gradient(1.2px 1.2px at 38% 8%,#fff,transparent),radial-gradient(1px 1px at 52% 20%,rgb(255 255 255/.7),transparent),
+ radial-gradient(1.4px 1.4px at 66% 6%,#fff,transparent),radial-gradient(1px 1px at 72% 32%,rgb(255 255 255/.7),transparent),
+ radial-gradient(1.2px 1.2px at 92% 30%,#fff,transparent),radial-gradient(1px 1px at 6% 38%,rgb(255 255 255/.7),transparent),
+ radial-gradient(1.1px 1.1px at 44% 44%,rgb(255 255 255/.6),transparent),radial-gradient(1px 1px at 96% 52%,rgb(255 255 255/.6),transparent),
+ radial-gradient(52% 24% at 34% 42%,rgb(120 132 215/.34),transparent 66%),
+ radial-gradient(46% 22% at 76% 62%,rgb(140 120 212/.28),transparent 66%),
+ radial-gradient(62% 30% at 20% 92%,rgb(92 112 205/.38),transparent 70%),
+ radial-gradient(40% 20% at 86% 88%,rgb(120 100 200/.3),transparent 68%),
+ linear-gradient(180deg,#070d26 0%,#0f1a45 45%,#1b2a66 80%,#26377c 100%)}
+@media (prefers-reduced-motion:reduce){.sky i{transition:none}}
+h1,h2,h3{font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em;text-shadow:0 1px 18px var(--shade)}
 h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px}
 .serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(30px,4.6vw,48px);line-height:1.05;color:rgb(255 255 255/.82);margin-top:4px}
 p{margin:0}a{color:inherit}
@@ -206,7 +239,7 @@ dialog::backdrop{background:rgb(16 30 80/.28)}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
+<div class="sky" aria-hidden="true"><i class="sunrise"></i><i class="day"></i><i class="twilight"></i><i class="night"></i></div>
 <div class="app">
 <aside class="side glass">
  <span class="brand">Content studio</span>
@@ -334,6 +367,9 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseYmd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const fmtN=n=>n==null||n===''?'–':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(Math.round(n));
+const skyOf=d=>{const h=d.getHours();return h>=5&&h<10?'sunrise':h>=10&&h<17?'day':h>=17&&h<20?'twilight':'night'};
+const SKY_NAME={sunrise:'Sunrise',day:'Midday',twilight:'Twilight',night:'Night'};
+setInterval(()=>{const k=skyOf(new Date());if(document.documentElement.dataset.sky!==k){document.documentElement.dataset.sky=k;renderToday()}},60000);
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 const FLOWS={
@@ -374,7 +410,7 @@ const posts=()=>[...S.posts.values()].sort((a,b)=>String(a.date||'9999').localeC
 
 function renderToday(){
  const now=new Date(),t=ymd(now);
- $('todayDate').textContent=`${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()]}, ${MON[now.getMonth()]} ${now.getDate()}`;
+ $('todayDate').textContent=`${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()]}, ${MON[now.getMonth()]} ${now.getDate()} · ${SKY_NAME[skyOf(now)]}`;
  const today=posts().filter(p=>p.date===t);
  $('todayPost').innerHTML=!S.loaded?'<p class="mute">Loading your posts…</p>':today.length?`<h3 style="margin-bottom:12px">Today's post</h3><div class="list">${today.map(card).join('')}</div>`:`<h3>Nothing planned for today</h3><p class="mute" style="margin:8px 0 12px">Type an idea above, or put a ready post on today.</p><a href="#calendar">Open the calendar</a>`;
  const mon=addDays(now,-((now.getDay()+6)%7));let done=0,plan=0;
