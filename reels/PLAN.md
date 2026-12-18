@@ -26,6 +26,15 @@ Nothing is posted without your OK.
 
 ## 2. Components to build
 
+### A0. Sandcastles (main outlier source, added Dec 18, 2026)
+Sandcastles is connected to Claude as a connector (Starter plan, workspace "My Workspace").
+- Each 7:00 run calls `search_my_videos` on the Sandcastles watchlist (20 business and coaching creators): last 14 days, sorted by outlier score, kept if outlier ≥ 5 and views ≥ 25K.
+- Sandcastles returns hook type, format, topic and summary for free, so Claude writes the "why it worked" and "your version" without spending credits.
+- Analysis credits (10 a month on Starter) are only spent on the one video that becomes the day's post, when its full transcript and structure are needed.
+- Each pick is written to the dashboard as `outliers/{sandcastles video uuid}` with `source: "sandcastles"`.
+- `search_all_videos` (search beyond the watchlist) needs a plan above Starter.
+- The Graph API finder below stays as a backup and for your own reel stats.
+
 ### A. Outlier finder (`reels/tools/outliers/`)
 - `watchlist.txt`: 10–30 accounts your size or a little ahead (not giants), posting weekly, same viewer as you.
 - **Source 1, YouTube Shorts (free, no setup):** `yt-dlp --flat-playlist` lists each channel's last 30 Shorts
