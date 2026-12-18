@@ -35,6 +35,13 @@ Sandcastles is connected to Claude as a connector (Starter plan, workspace "My W
 - `search_all_videos` (search beyond the watchlist) needs a plan above Starter.
 - The Graph API finder below stays as a backup and for your own reel stats.
 
+### A1. Remake: keep the structure, tell your story (added Dec 18, 2026)
+The point of an outlier is its shape, not its words.
+1. **Map the beats.** For the day's pick, Claude spends 1 Sandcastles credit (`analyze_video`) to get its beat map: each section's job and timing, plus the hook pattern. That is about 10 picks a month on Starter. On days without credits, Claude infers the beats from the free summary and hook type, and marks them as estimated.
+2. **Store only the shape.** The outlier doc gets `structure: [{name, job, from, to}]` and `hookMadlib`. Jobs are written in Claude's own words; the original transcript is never stored.
+3. **Rewrite as yours.** "Make this" on the Ideas page asks Claude for the same beats in the same order and pace, filled only with your true stories, numbers and voice from Brain. Where Brain has nothing true for a beat, Claude writes a `[[question]]` for you to answer instead of inventing. The post lands in Script with 3 hooks, the script, the caption and the beat map in Notes.
+4. **Never copy.** No sentences, facts, numbers, footage or audio from the original.
+
 ### A. Outlier finder (`reels/tools/outliers/`)
 - `watchlist.txt`: 10–30 accounts your size or a little ahead (not giants), posting weekly, same viewer as you.
 - **Source 1, YouTube Shorts (free, no setup):** `yt-dlp --flat-playlist` lists each channel's last 30 Shorts

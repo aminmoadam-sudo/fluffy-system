@@ -568,7 +568,7 @@ function renderCalendar(){const now=new Date(),t=ymd(now),per=+S.brain.perDay||1
 function renderIdeas(){const o=S.outliers.filter(x=>x.status!=='skipped').sort((a,b)=>(a.status==='used')-(b.status==='used')||String(b.day||'').localeCompare(String(a.day||''))||(b.multiple||0)-(a.multiple||0));
  if(!S.loaded){$('outliers').innerHTML='<p class="mute">Loading…</p>';return}
  if(!o.length){$('outliers').innerHTML=`<div class="empty"><h3>No outliers yet</h3><p class="mute" style="max-width:62ch">Every morning Claude checks your Sandcastles watchlist and lists every reel at 5× its creator's normal or more, with at least 2,500 views. Until then, paste a reel that stopped you on the Today tab and Claude will remake the idea.</p><a href="#today">Go to Today</a></div>`;return}
- $('outliers').innerHTML=`<table class="stack"><thead><tr><th>Account</th><th>×</th><th>Views</th><th>First line</th><th>Your version</th><th></th></tr></thead><tbody>${o.map(x=>`<tr><td><a href="${/^https:\/\//.test(x.url||'')?esc(x.url):'#ideas'}">@${esc(x.account)}</a><div class="small mute">${esc(x.day||'')}</div></td><td class="num"><span class="mult">${x.multiple?(+x.multiple).toFixed(1)+'×':'–'}</span></td><td class="num">${fmtN(x.views)}<div class="small mute">normal ${fmtN(x.normal)}</div></td><td>${esc(x.firstLine||'')}${x.why?`<div class="small mute">${esc(x.why)}</div>`:''}</td><td>${esc(x.idea||'')}</td><td>${x.status==='used'?'<span class="tag">Started</span>':`<div class="row"><button class="sm pri" data-make="${esc(x._id)}">Make this</button><button class="sm ghost" data-skip="${esc(x._id)}">Skip</button></div>`}</td></tr>`).join('')}</tbody></table>`;
+ $('outliers').innerHTML=`<table class="stack"><thead><tr><th>Account</th><th>×</th><th>Views</th><th>First line</th><th>Your version</th><th></th></tr></thead><tbody>${o.map(x=>`<tr><td><a href="${/^https:\/\//.test(x.url||'')?esc(x.url):'#ideas'}">@${esc(x.account)}</a><div class="small mute">${esc(x.day||'')}</div></td><td class="num"><span class="mult">${x.multiple?(+x.multiple).toFixed(1)+'×':'–'}</span></td><td class="num">${fmtN(x.views)}<div class="small mute">normal ${fmtN(x.normal)}</div></td><td>${esc(x.firstLine||'')}${x.why?`<div class="small mute">${esc(x.why)}</div>`:''}${Array.isArray(x.structure)&&x.structure.length?`<div class="small"><span class="tag">${x.structure.length} beats mapped</span></div>`:''}</td><td>${esc(x.idea||'')}</td><td>${x.status==='used'?'<span class="tag">Started</span>':`<div class="row"><button class="sm pri" data-make="${esc(x._id)}">Make this</button><button class="sm ghost" data-skip="${esc(x._id)}">Skip</button></div>`}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function renderBrain(){const b=S.brain,map={bHandle:'handle',bNiche:'niche',bViewer:'viewer',bKeyword:'keyword',bOffer:'offer',bPerDay:'perDay',bVoice:'voice',bStories:'stories',bAvoid:'avoid'};
@@ -627,6 +627,38 @@ Return JSON only, with these keys:
  "slides": for a carousel, 7 slides as [{"h": slide headline under 9 words, "b": supporting line under 28 words or ""}], slide 1 is the hook, the last slide is the keyword CTA; [] for a reel,
  "caption": Instagram caption under 60 words whose first line repeats the CTA with the keyword}`;
  return askClaude(prompt)}
+
+/* remake an outlier: keep its beats, tell the creator's own story */
+async function draftRemake(x){
+ const beats=(x.structure||[]).map((b,i)=>`${i+1}. ${b.name}${b.to?` (${b.from||0}-${b.to}s)`:''}: ${b.job}`).join('\n');
+ const prompt=`${brainText()}
+
+${RULES}
+
+You are remaking a reel that blew up for @${x.account} (${x.multiple?(+x.multiple).toFixed(1)+'x their normal views':'an outlier'}).
+Keep its structure. Tell the creator's own story.
+
+Its beats, in order:
+${beats||'(no beat map given; use: hook, problem, turning point, proof, lesson, CTA)'}
+${x.hookMadlib?'Its hook pattern: '+x.hookMadlib:''}
+Why it worked: ${x.why||''}
+Angle for this creator: ${x.idea||''}
+
+Rules for the remake:
+- Same beats, same order, similar pace. One to three short lines per beat.
+- Fill every beat with the creator's own true stories, numbers and opinions from the profile above. Never reuse the original's sentences, facts, numbers or story.
+- Where the profile has nothing true for a beat, write one line in double square brackets that asks the creator a short question, e.g. [[Which month did you land your first coaching client?]]. Never invent.
+- The last line is the CTA: comment the keyword to get what it sends.
+
+Return JSON only:
+{"title": short working title (max 8 words),
+ "why": one sentence on why this will make the viewer stop,
+ "hooks": [3 hooks under 14 words that follow the hook pattern],
+ "beats": [{"name": beat name, "lines": the creator's lines for this beat separated by \\n}],
+ "script": the full script after the hook, one sentence per line separated by \\n,
+ "caption": Instagram caption under 60 words whose first line repeats the CTA with the keyword}`;
+ return askClaude(prompt)}
+const beatNotes=(acct,beats,why)=>'Structure kept from @'+acct+':\n'+(beats||[]).map((b,i)=>`${i+1}. ${b.name}\n${b.lines}`).join('\n\n')+(why?'\n\nWhy it works: '+why:'');
 
 /* ---------- post dialog ---------- */
 function openPost(id){const p=S.posts.get(id);if(!p)return;S.open=id;$('dStatus').textContent='';drawDialog();if(!$('dlg').open)$('dlg').showModal()}
@@ -712,7 +744,10 @@ document.addEventListener('click',async e=>{const o=e.target.closest('[data-open
  const st=e.target.closest('[data-style]');if(st){openStyle(st.dataset.style);return}
  const mk=e.target.closest('[data-make]');if(mk){const x=S.outliers.find(y=>y._id===mk.dataset.make);if(!x)return;mk.disabled=true;
   const id=await createPost({title:x.idea?x.idea.slice(0,60):'Remake: '+(x.firstLine||'').slice(0,50),idea:`${x.idea||''}\n\nOriginal (@${x.account}, ${x.multiple?(+x.multiple).toFixed(1)+'×':''}): ${x.firstLine||''}${x.why?'\nWhy it worked: '+x.why:''}`.trim(),source:'outlier',sourceUrl:x.url||''});
-  if(id){try{await S.db.doc('outliers/'+x._id).update({status:'used',post:id})}catch{}openPost(id)}return}
+  if(id){try{await S.db.doc('outliers/'+x._id).update({status:'used',post:id})}catch{}openPost(id);
+   if(Array.isArray(x.structure)&&x.structure.length){$('dStatus').textContent='Claude is remaking it in your story…';
+    try{const r=await draftRemake(x);save(id,{title:String(r.title||'').slice(0,80)||'Remake',hooks:(r.hooks||[]).map(String).slice(0,3),hook:0,script:String(r.script||''),caption:String(r.caption||''),stage:'script',notes:beatNotes(x.account,r.beats,r.why)},true);drawDialog();renderAll();$('dStatus').textContent='Answer the [[questions]] with your real details.'}
+    catch(err){$('dStatus').textContent='Could not draft: '+(err?.message||err)}}}return}
  const sk=e.target.closest('[data-skip]');if(sk){const x=S.outliers.find(y=>y._id===sk.dataset.skip);if(x){x.status='skipped';renderIdeas();try{await S.db.doc('outliers/'+x._id).update({status:'skipped'})}catch{}}}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.fill&&t.value){save(t.value,{date:t.dataset.fill},true);renderAll()}
  if(t.name==='pf'){S.filter=t.value;renderBoard()}});
