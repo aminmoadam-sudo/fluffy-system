@@ -15,9 +15,10 @@
  --base:#5b84d6;--t1:110 145 225;--t2:62 98 196;--pane:linear-gradient(180deg,rgb(var(--t1)/.34),rgb(var(--t2)/.38));
  --tile:linear-gradient(180deg,rgb(var(--t1)/.44),rgb(var(--t2)/.38));
  --deep:#24439b;--accent:#ffcf9e;--sheet:rgb(64 96 186/.62);--shade:rgb(20 40 110/.35)}
-:root[data-sky=sunrise]{--base:#b99ad0;--t1:176 126 190;--t2:146 88 158;--deep:#6b3a7a;--accent:#ffd9a8;--sheet:rgb(140 96 168/.62);--shade:rgb(90 40 100/.28)}
-:root[data-sky=twilight]{--base:#5a4aa0;--t1:118 92 192;--t2:88 62 162;--deep:#42307f;--accent:#ffb39a;--sheet:rgb(72 56 140/.66);--shade:rgb(40 20 90/.32)}
-:root[data-sky=night]{--base:#0f1a45;--t1:52 68 148;--t2:30 44 116;--deep:#1c2a66;--accent:#c9d4ff;--sheet:rgb(20 32 80/.72);--shade:rgb(0 0 30/.4)}
+:root[data-sky=day]{--base:#2a6fe4;--t1:92 152 236;--t2:34 98 208;--deep:#1a4cb6;--accent:#ffe6ae}
+:root[data-sky=sunrise]{--base:#e4643c;--t1:226 118 92;--t2:176 70 72;--deep:#8a2c2c;--accent:#ffe08a;--sheet:rgb(150 60 60/.7);--shade:rgb(100 24 20/.38)}
+:root[data-sky=twilight]{--base:#d88a4e;--t1:206 132 84;--t2:156 88 56;--deep:#7a3c20;--accent:#ffe2a6;--sheet:rgb(136 78 46/.72);--shade:rgb(84 36 12/.38)}
+:root[data-sky=night]{--base:#0d1130;--t1:56 62 124;--t2:28 34 84;--deep:#1c2466;--accent:#ffe9b8;--sheet:rgb(18 24 64/.74);--shade:rgb(0 0 20/.45)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--base);transition:background-color 3s;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -70,6 +71,14 @@ body{background:var(--base);transition:background-color 3s;color:var(--ink);font
  radial-gradient(40% 20% at 86% 88%,rgb(120 100 200/.3),transparent 68%),
  linear-gradient(180deg,#070d26 0%,#0f1a45 45%,#1b2a66 80%,#26377c 100%)}
 @media (prefers-reduced-motion:reduce){.sky i{transition:none}}
+/* your own pictures, one per time of day (kept in bg/, private to this dashboard) */
+.sky i::after{content:"";position:absolute;inset:0;background:center/cover no-repeat}
+.sky .sunrise::after{background-image:linear-gradient(rgb(110 30 24/.22),rgb(110 30 24/.22)),url(bg/sunrise.jpg);background-position:15% 50%}
+.sky .day::after{background-image:linear-gradient(rgb(14 52 150/.34),rgb(14 52 150/.34)),url(bg/day.jpg);background-position:35% 40%}
+.sky .twilight::after{background-image:linear-gradient(rgb(100 44 16/.26),rgb(100 44 16/.26)),url(bg/twilight.jpg);background-position:72% 40%}
+.sky .night::after{background-image:linear-gradient(rgb(0 0 0/0),rgb(0 0 0/0)),url(bg/night.jpg);background-position:74% 50%}
+.hero p,.hero .serif{text-shadow:0 1px 3px var(--shade),0 2px 18px var(--shade)}
+.sky .sun,.sky .stars,.sky .shoot,.sky .land,.sky .birds,.sky .clouds{display:none}
 /* scenes: clouds at midday; hills, sun, birds, stars for the rest of the day */
 :root{--h1:#c9a4d6;--h2:#a988c8;--h3:#8a6cb4;--h4:#6c529c;--mist:rgb(255 226 226/.55);--sun-core:#fff6e0;--sun-glow:255 196 140}
 :root[data-sky=twilight]{--h1:#8b6eb8;--h2:#6a52a0;--h3:#4e3c86;--h4:#362a6a;--mist:rgb(255 170 170/.22);--sun-core:#ffe2b8;--sun-glow:255 128 96}
@@ -278,9 +287,10 @@ dialog::backdrop{background:rgb(16 30 80/.28)}
 @media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 
 /* liquid glass: clear panes, bright rims, colour picked up from the sky */
-:root{--veil:.36;--mute:rgb(255 255 255/.84)}:root[data-sky]:not([data-sky=day]){--veil:.22;--mute:rgb(255 255 255/.76)}
-:root{--iri1:255 204 160;--iri2:204 184 255;--iri3:164 212 255;--iri4:255 184 214}
-:root[data-sky=night]{--iri1:176 160 255;--iri2:132 160 255;--iri3:196 216 255;--iri4:214 168 255}
+:root{--veil:.36;--mute:rgb(255 255 255/.84);--iri1:255 236 196;--iri2:176 214 255;--iri3:150 228 255;--iri4:214 232 255}
+:root[data-sky=sunrise]{--veil:.38;--iri1:255 220 120;--iri2:255 150 168;--iri3:255 186 132;--iri4:255 168 118}
+:root[data-sky=twilight]{--veil:.38;--iri1:255 230 160;--iri2:255 176 128;--iri3:246 208 156;--iri4:255 194 168}
+:root[data-sky=night]{--veil:.24;--mute:rgb(255 255 255/.78);--iri1:255 228 170;--iri2:150 170 255;--iri3:150 232 220;--iri4:206 184 255}
 .glass{background:
   radial-gradient(120% 70% at 0% 0%,rgb(255 255 255/.26),transparent 55%),
   radial-gradient(90% 70% at 100% 0%,rgb(var(--iri1)/.16),transparent 62%),
@@ -308,8 +318,6 @@ dialog::backdrop{background:rgb(16 30 80/.28)}
 .steps div.hot{background:radial-gradient(120% 80% at 0% 0%,rgb(255 255 255/.5),transparent 60%),radial-gradient(120% 100% at 100% 100%,rgb(var(--tint)/.4),transparent 66%),rgb(255 255 255/.16);
  box-shadow:inset 0 1px 1px #fff,0 0 0 1.5px rgb(255 255 255/.9),0 0 26px rgb(255 255 255/.3),0 10px 26px -10px rgb(18 38 110/.24)}
 .card:hover{background:radial-gradient(120% 80% at 0% 0%,rgb(255 255 255/.4),transparent 60%),radial-gradient(120% 100% at 100% 100%,rgb(var(--tint)/.45),transparent 66%),rgb(255 255 255/.12)}
-.sky::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgb(255 255 255/.18) 1px,transparent 1.5px) 0 0/24px 24px;
- -webkit-mask:linear-gradient(180deg,#000,rgb(0 0 0/.35));mask:linear-gradient(180deg,#000,rgb(0 0 0/.35))}
 @media(max-width:820px){.glass{-webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%)}.steps div{-webkit-backdrop-filter:blur(12px) saturate(130%);backdrop-filter:blur(12px) saturate(130%)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
