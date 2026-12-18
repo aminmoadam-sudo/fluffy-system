@@ -28,7 +28,7 @@ Nothing is posted without your OK.
 
 ### A0. Sandcastles (main outlier source, added Dec 18, 2026)
 Sandcastles is connected to Claude as a connector (Starter plan, workspace "My Workspace").
-- Each 7:00 run calls `search_my_videos` on the Sandcastles watchlist (20 business and coaching creators): last 14 days, sorted by outlier score, kept if outlier ≥ 5 and views ≥ 25K.
+- Each 7:00 run calls `search_my_videos` on the Sandcastles watchlist (your 7 accounts from `brand/watchlist.txt`): last 14 days, sorted by outlier score, kept if outlier ≥ 5 and views ≥ 2,500. These creators are closer to your size, so the views floor is low. A near-miss with big views on your exact topic can still be listed and marked as below the bar.
 - Sandcastles returns hook type, format, topic and summary for free, so Claude writes the "why it worked" and "your version" without spending credits.
 - Analysis credits (10 a month on Starter) are only spent on the one video that becomes the day's post, when its full transcript and structure are needed.
 - Each pick is written to the dashboard as `outliers/{sandcastles video uuid}` with `source: "sandcastles"`.
