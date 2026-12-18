@@ -447,7 +447,7 @@ dialog::backdrop{background:rgb(16 30 80/.28)}
 
 <section data-view="ideas" ><div class="glass pane">
  <h1>Ideas</h1>
- <p class="mute" style="margin:8px 0 20px;max-width:70ch">Every morning at 7:00 Eastern Claude adds the reels from your watchlist that did 10× or more their creator's normal. Scroll, watch, and pick. Nothing is spent until you choose: tap <b>Pick this</b> and Sandcastles uses 1 credit to map its beats, then Claude writes your version.</p>
+ <p class="mute" style="margin:8px 0 20px;max-width:70ch">Every morning at 7:00 Eastern Claude adds the reels from your watchlist, posted in the last 3 months, that did 3× or more their creator's normal. Scroll, watch, and pick. Nothing is spent until you choose: tap <b>Pick this</b> and Sandcastles uses 1 credit to map its beats, then Claude writes your version.</p>
  <p class="small mute" id="credits" style="margin:-8px 0 16px"></p>
  <div id="outliers"></div>
 </div></section>
@@ -598,9 +598,9 @@ function renderCalendar(){const now=new Date(),t=ymd(now),per=+S.brain.perDay||1
   return `<div class="day ${s===t?'today-row':''}"><div class="dt">${DOW[d.getDay()]}<b>${MON[d.getMonth()]} ${d.getDate()}</b></div><div class="list">${ps.map(card).join('')}${open?`<div class="slot"><span class="mute small">Open slot</span>${ready.length?`<select aria-label="Put a post on ${esc(dayLabel(s))}" data-fill="${s}" style="width:auto;max-width:100%"><option value="">Put a post here…</option>${ready.map(p=>`<option value="${esc(p._id)}">${esc(p.title||'Untitled')}</option>`).join('')}</select>`:'<a class="small" href="#today">Add an idea</a>'}</div>`:''}</div></div>`}).join('');
 }
 
-function renderIdeas(){if($('vdlg')?.open)drawViewer();const o=S.outliers.filter(x=>x.status!=='skipped'&&!(x.source==='sandcastles'&&+x.multiple<10)).sort((a,b)=>(a.status==='used')-(b.status==='used')||String(b.day||'').localeCompare(String(a.day||''))||(b.multiple||0)-(a.multiple||0));
+function renderIdeas(){if($('vdlg')?.open)drawViewer();const o=S.outliers.filter(x=>x.status!=='skipped'&&!(x.source==='sandcastles'&&+x.multiple<3)).sort((a,b)=>(a.status==='used')-(b.status==='used')||String(b.day||'').localeCompare(String(a.day||''))||(b.multiple||0)-(a.multiple||0));
  if(!S.loaded){$('outliers').innerHTML='<p class="mute">Loading…</p>';return}
- if(!o.length){$('outliers').innerHTML=`<div class="empty"><h3>No outliers yet</h3><p class="mute" style="max-width:62ch">Every morning Claude checks your Sandcastles watchlist and adds every reel at 10× its creator's normal or more, with at least 2,500 views. You pick one; only then is a credit spent. Until then, paste a reel that stopped you on the Today tab and Claude will remake the idea.</p><a href="#today">Go to Today</a></div>`;return}
+ if(!o.length){$('outliers').innerHTML=`<div class="empty"><h3>No outliers yet</h3><p class="mute" style="max-width:62ch">Every morning Claude checks your Sandcastles watchlist and adds every reel from the last 3 months at 3× its creator's normal or more, with at least 2,500 views. You pick one; only then is a credit spent. Until then, paste a reel that stopped you on the Today tab and Claude will remake the idea.</p><a href="#today">Go to Today</a></div>`;return}
  $('outliers').innerHTML=`<div class="reels">${o.map(x=>`<div class="card reel">${coverHTML(x)}
   <div class="rwho"><a href="${igUrl(x)||'#ideas'}">@${esc(x.account)}</a><span class="small mute">${esc(x.day||'')}</span></div>
   <div class="idea"><b>Your version:</b> ${esc(x.idea||'')}</div>

@@ -1,9 +1,9 @@
 {
   "ig_user_id": "",
   "graph_api_version": "",
-  "min_multiple": 10.0,
+  "min_multiple": 3.0,
   "min_views": 25000,
-  "max_age_days": 14,
+  "max_age_days": 90,
   "baseline_reels": 30,
   "min_baseline_reels": 10,
   "early_hours": 24,
