@@ -13,7 +13,7 @@ This plan builds our own version from the free guide. It doesn't copy the kit.
 
 | # | Step | Who | When | Output |
 |---|------|-----|------|--------|
-| 1 | **Find outliers**: videos in your niche that did ≥5× their account's median, ≥25K views, ≤14 days old | Claude (scheduled) | 7:00 | `daily/YYYY-MM-DD/outliers.md`: new outliers first, earlier ones re-scored |
+| 1 | **Find outliers**: videos in your niche that did ≥10× their account's median, ≥2,500 views, ≤14 days old | Claude (scheduled) | 7:00 | `daily/YYYY-MM-DD/outliers.md`: new outliers first, earlier ones re-scored |
 | 2 | **Pick**: you choose 1–3 ideas | **You** ✋ | morning | ticked list |
 | 3 | **Break down + script**: why it worked (hook, beats, pace, captions), then your version of the idea in your voice | Claude | after pick | `breakdown.md`, `script.md` (3 hook options) |
 | 4 | **Produce**: voiceover or your take, edit, captions, hook text, cover, caption with comment keyword | Claude (+ you film if talking-head) | midday | `final.mp4`, `cover.jpg`, `caption.txt` |
@@ -28,7 +28,7 @@ Nothing is posted without your OK.
 
 ### A0. Sandcastles (main outlier source, added Dec 18, 2026)
 Sandcastles is connected to Claude as a connector (Starter plan, workspace "My Workspace").
-- Each 7:00 run calls `search_my_videos` (free) on the Sandcastles watchlist (your 7 accounts from `brand/watchlist.txt`) and never `analyze_video`; spending is your choice on the dashboard (see A1). Filter: last 14 days, sorted by outlier score, kept if outlier ≥ 5 and views ≥ 2,500. These creators are closer to your size, so the views floor is low. A near-miss with big views on your exact topic can still be listed and marked as below the bar.
+- Each 7:00 run calls `search_my_videos` (free) on the Sandcastles watchlist (40 accounts, listed in `brand/watchlist.txt`) and never `analyze_video`; spending is your choice on the dashboard (see A1). Filter: last 14 days, sorted by outlier score, kept if outlier ≥ 10 and views ≥ 2,500, and every one that fits coaches goes on the Ideas page (no daily cap). These creators are closer to your size, so the views floor is low.
 - Sandcastles returns hook type, format, topic and summary for free, so Claude writes the "why it worked" and "your version" without spending credits.
 - Analysis credits (10 a month on Starter) are only spent on the one video that becomes the day's post, when its full transcript and structure are needed.
 - Each pick is written to the dashboard as `outliers/{sandcastles video uuid}` with `source: "sandcastles"`.
@@ -51,7 +51,7 @@ The point of an outlier is its shape, not its words.
   professional account's token. It reads public reels of the accounts you name. No logged-in browsing or scraping,
   which can get your account restricted.
 - Optional paid: Sandcastles connector (finds creators you don't know yet, covers all three platforms).
-- Logic: median views per account → multiple = views ÷ median → filter (≥5×, ≥25K, ≤14 d) → rank →
+- Logic: median views per account → multiple = views ÷ median → filter (≥10×, ≥2,500, ≤14 d) → rank →
   mark *new* vs *seen before* → re-score earlier finds ("still climbing?"). State in `outliers/seen.json`.
 
 ### B. Breakdown tool (`reels/tools/breakdown/`)
