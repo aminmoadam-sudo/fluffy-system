@@ -9,7 +9,7 @@ Capabilities: `db` (read: view, write: admin), `sample` (Claude drafts hooks, sc
 
 | Path | Written by | Fields |
 |------|-----------|--------|
-| `brain/profile` | you (Brain tab) | handle, niche, viewer, keyword, offer, perDay, voice, stories, avoid |
+| `brain/profile` | you (Brain tab) | name, handle, niche, viewer, keyword, offer, perDay, voice, stories, avoid |
 | `styles/{id}` | you / Claude | name, format (`reel`/`carousel`), rules |
 | `outliers/{reelId}` | Claude, 7:00 run | account, url, views, normal, multiple, firstLine, why, idea, day, status (`new`/`used`/`skipped`), post |
 | `posts/{id}` | both | see below |
