@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Content studio</title>
-<meta name="claude:search" content="A content studio for planning and producing Instagram reels and carousels. Type an idea and Claude drafts hooks, a talking-head script or carousel slides and a caption; each post then moves through steps from idea to posted, with approvals, trial-reel variants, a two-week calendar, an outlier ideas inbox, a brand brain and a results review. Frosted liquid-glass panels over a soft cloudy sky that changes with the time of day, from sunrise to midday, twilight and night, with a sidebar on desktop and a bottom tab bar on a phone. Also known as a content pipeline, editorial calendar or creator dashboard.">
+<meta name="claude:search" content="A content studio for planning and producing Instagram reels and carousels. Type an idea and Claude drafts hooks, a talking-head script or carousel slides and a caption; each post then moves through steps from idea to posted, with approvals, trial-reel variants, a two-week calendar, an outlier ideas inbox, a brand brain and a results review. Frosted liquid-glass panels over a soft sky of fluffy clouds that changes with the time of day, from sunrise to midday, twilight and night, with a sidebar on desktop and a bottom tab bar on a phone. Also known as a content pipeline, editorial calendar or creator dashboard.">
 <script>{const h=new Date().getHours();document.documentElement.dataset.sky=h>=5&&h<10?"sunrise":h>=10&&h<17?"day":h>=17&&h<20?"twilight":"night"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,16 +12,25 @@
 <style>
 :root{color-scheme:dark;
  --ink:#ffffff;--mute:rgb(255 255 255/.76);--line:rgb(255 255 255/.42);
- --base:#5b84d6;--pane:linear-gradient(180deg,rgb(255 255 255/.24),rgb(110 140 220/.16));
- --tile:linear-gradient(180deg,rgb(255 255 255/.20),rgb(255 255 255/.08));
- --deep:#24439b;--accent:#ffcf9e;--sheet:rgb(64 96 186/.62);--shade:rgb(20 40 110/.25)}
-:root[data-sky=sunrise]{--base:#b99ad0;--pane:linear-gradient(180deg,rgb(255 255 255/.26),rgb(190 120 170/.17));--deep:#6b3a7a;--accent:#ffd9a8;--sheet:rgb(140 96 168/.62);--shade:rgb(90 40 100/.28)}
-:root[data-sky=twilight]{--base:#5a4aa0;--pane:linear-gradient(180deg,rgb(255 255 255/.20),rgb(125 95 195/.18));--tile:linear-gradient(180deg,rgb(255 255 255/.17),rgb(255 255 255/.07));--deep:#42307f;--accent:#ffb39a;--sheet:rgb(72 56 140/.66);--shade:rgb(40 20 90/.32)}
-:root[data-sky=night]{--base:#0f1a45;--pane:linear-gradient(180deg,rgb(255 255 255/.14),rgb(70 90 190/.14));--tile:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.05));--deep:#1c2a66;--accent:#c9d4ff;--sheet:rgb(20 32 80/.72);--shade:rgb(0 0 30/.4)}
+ --base:#5b84d6;--t1:110 145 225;--t2:62 98 196;--pane:linear-gradient(180deg,rgb(var(--t1)/.34),rgb(var(--t2)/.38));
+ --tile:linear-gradient(180deg,rgb(var(--t1)/.44),rgb(var(--t2)/.38));
+ --deep:#24439b;--accent:#ffcf9e;--sheet:rgb(64 96 186/.62);--shade:rgb(20 40 110/.35)}
+:root[data-sky=sunrise]{--base:#b99ad0;--t1:176 126 190;--t2:146 88 158;--deep:#6b3a7a;--accent:#ffd9a8;--sheet:rgb(140 96 168/.62);--shade:rgb(90 40 100/.28)}
+:root[data-sky=twilight]{--base:#5a4aa0;--t1:118 92 192;--t2:88 62 162;--deep:#42307f;--accent:#ffb39a;--sheet:rgb(72 56 140/.66);--shade:rgb(40 20 90/.32)}
+:root[data-sky=night]{--base:#0f1a45;--t1:52 68 148;--t2:30 44 116;--deep:#1c2a66;--accent:#c9d4ff;--sheet:rgb(20 32 80/.72);--shade:rgb(0 0 30/.4)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--base);transition:background-color 3s;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .sky{position:fixed;inset:0;z-index:-1;background:var(--base)}
+:root{--cl-hi:#ffffff;--cl-mid:#e6ecfb;--cl-shade:#9db0e4;--cl-rim:#ffd0a4}
+:root[data-sky=sunrise]{--cl-hi:#fff6ee;--cl-mid:#ffdcd8;--cl-shade:#c99bc8;--cl-rim:#ffb486}
+:root[data-sky=twilight]{--cl-hi:#ffd6e0;--cl-mid:#cba5da;--cl-shade:#6c58a6;--cl-rim:#ff9c84}
+:root[data-sky=night]{--cl-hi:#c3ccf4;--cl-mid:#7381c6;--cl-shade:#27346f;--cl-rim:#9fb2ff}
+.clouds{position:absolute;inset:0;width:100%;height:100%}
+.clouds .mob{display:none}
+@media(max-width:820px){.clouds .dsk{display:none}.clouds .mob{display:inline}}
+:root[data-sky=night] .clouds{opacity:.7}
+
 .sky i{position:absolute;inset:0;opacity:0;transition:opacity 3s ease}
 :root:not([data-sky]) .sky .day,:root[data-sky=day] .sky .day,:root[data-sky=sunrise] .sky .sunrise,:root[data-sky=twilight] .sky .twilight,:root[data-sky=night] .sky .night{opacity:1}
 .sky .sunrise{background:
@@ -62,12 +71,12 @@ body{background:var(--base);transition:background-color 3s;color:var(--ink);font
  radial-gradient(40% 20% at 86% 88%,rgb(120 100 200/.3),transparent 68%),
  linear-gradient(180deg,#070d26 0%,#0f1a45 45%,#1b2a66 80%,#26377c 100%)}
 @media (prefers-reduced-motion:reduce){.sky i{transition:none}}
-h1,h2,h3{font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em;text-shadow:0 1px 18px var(--shade)}
+h1,h2,h3{font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em;text-shadow:0 1px 2px var(--shade),0 2px 24px var(--shade)}
 h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px}
 .serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(30px,4.6vw,48px);line-height:1.05;color:rgb(255 255 255/.82);margin-top:4px}
 p{margin:0}a{color:inherit}
 button,input,textarea,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgb(255 255 255/.14);cursor:pointer;font-weight:600;box-shadow:inset 0 1px 0 rgb(255 255 255/.45)}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgb(var(--t2)/.30);cursor:pointer;font-weight:600;box-shadow:inset 0 1px 0 rgb(255 255 255/.45)}
 button:hover{background:rgb(255 255 255/.22)}
 button.pri{background:#fff;color:var(--deep);border-color:#fff;box-shadow:0 6px 18px rgb(20 40 110/.25)}
 button.pri:hover{background:#f2f6ff}
@@ -75,8 +84,8 @@ button.ghost{background:transparent;box-shadow:none}
 button.sm{min-height:36px;padding:0 14px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-input,textarea,select{font-size:16px;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:16px;background:rgb(255 255 255/.12);box-shadow:inset 0 1px 2px rgb(20 40 110/.15)}
-input::placeholder,textarea::placeholder{color:rgb(255 255 255/.62)}
+input,textarea,select{font-size:16px;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:16px;background:rgb(var(--t2)/.26);box-shadow:inset 0 1px 2px rgb(20 40 110/.15)}
+input::placeholder,textarea::placeholder{color:rgb(255 255 255/.72)}
 input[type=date]{color-scheme:dark}
 option{color:#0b1530;background:#fff}
 textarea{resize:vertical;min-height:88px}
@@ -87,15 +96,16 @@ label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px;color:var(-
 
 .glass{position:relative;background:var(--pane);border:1px solid rgb(255 255 255/.5);border-radius:28px;
  box-shadow:inset 0 1px 0 rgb(255 255 255/.75),inset 0 -1px 0 rgb(255 255 255/.12),0 18px 48px rgb(18 38 110/.22);
- -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+ -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
- background:linear-gradient(140deg,rgb(255 255 255/.35),transparent 28%,transparent 72%,rgb(255 255 255/.10))}
+ background:linear-gradient(140deg,rgb(255 255 255/.30),transparent 26%,transparent 74%,rgb(255 255 255/.08))}
 .pane{padding:clamp(18px,2.6vw,28px)}
+.glass,.card,.steps,.kpis,.col{text-shadow:0 1px 2px var(--shade)}
 .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;font-size:14px}
 
 /* layout */
 .app{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;padding:18px max(2vw,16px) 28px;min-height:100%}
-.side{position:sticky;top:18px;align-self:start;height:calc(100vh - 36px);display:flex;flex-direction:column;gap:18px;padding:22px 16px}
+.side{position:sticky;top:18px;align-self:start;display:flex;flex-direction:column;gap:18px;padding:22px 16px}
 .brand{font-weight:700;font-size:20px;letter-spacing:-.02em;padding:0 8px}
 .side .new{width:100%}
 nav{display:grid;gap:4px}
@@ -103,19 +113,20 @@ nav a{display:flex;justify-content:space-between;align-items:center;text-decorat
 nav a:hover{background:rgb(255 255 255/.12)}
 nav a[aria-current=page]{background:rgb(255 255 255/.24);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.55)}
 nav a b{min-width:22px;padding:1px 7px;border-radius:99px;background:#fff;color:var(--deep);font-size:12px;text-align:center}
-.side .foot{margin-top:auto;padding:0 8px;font-size:13px;color:var(--mute)}
+.side .foot{margin-top:6px;padding:0 8px;font-size:13px;color:var(--mute)}
 main{display:grid;gap:22px;align-content:start;padding-top:6px}
 section[data-view]{display:none}section[data-view].on{display:grid;gap:22px}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 
 /* today */
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:end}
+.hero{min-height:min(48vh,460px)}
 .hero .words{padding:clamp(8px,3vw,40px) 4px 0}
 .ideabox{padding:22px;display:grid;gap:14px}
-.ideabox textarea{min-height:150px;font-size:19px;background:rgb(255 255 255/.10);border-color:rgb(255 255 255/.35)}
+.ideabox textarea{min-height:150px;font-size:19px;background:rgb(var(--t2)/.28);border-color:rgb(255 255 255/.4)}
 .seg{display:inline-flex;gap:6px;flex-wrap:wrap}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
-.seg label{margin:0;padding:0 16px;min-height:40px;display:flex;align-items:center;border-radius:999px;border:1px solid var(--line);color:#fff;font-weight:500;cursor:pointer;background:rgb(255 255 255/.08)}
+.seg label{margin:0;padding:0 16px;min-height:40px;display:flex;align-items:center;border-radius:999px;border:1px solid var(--line);color:#fff;font-weight:500;cursor:pointer;background:rgb(var(--t2)/.30)}
 .seg input:checked+label{background:#fff;color:var(--deep);border-color:#fff}
 .seg input:focus-visible+label{outline:3px solid #fff;outline-offset:2px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
@@ -143,7 +154,7 @@ section[data-view]{display:none}section[data-view].on{display:grid;gap:22px}
 
 /* pipeline */
 .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x mandatory}
-.col{scroll-snap-align:start;display:grid;gap:10px;align-content:start;padding:14px;border-radius:24px;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.25)}
+.col{scroll-snap-align:start;display:grid;gap:10px;align-content:start;padding:14px;border-radius:24px;background:rgb(var(--t2)/.18);border:1px solid rgb(255 255 255/.25)}
 .col>header{padding:2px 4px 8px}
 .col>header h3{display:flex;justify-content:space-between;text-shadow:none}
 .col>header p{font-size:13px;color:var(--mute)}
@@ -232,14 +243,42 @@ dialog::backdrop{background:rgb(16 30 80/.28)}
  .sl-edit textarea.b{grid-column:2}
  .kpis{grid-template-columns:minmax(0,1fr)}
  dialog{border-radius:0;border:0}
- .glass{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+ .glass{-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
 }
 @media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i class="sunrise"></i><i class="day"></i><i class="twilight"></i><i class="night"></i></div>
+<div class="sky" aria-hidden="true"><i class="sunrise"></i><i class="day"></i><i class="twilight"></i><i class="night"></i><svg class="clouds" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--cl-hi)"/><stop offset="1" style="stop-color:var(--cl-mid)"/></linearGradient>
+  <filter id="cs" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="cm" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="cl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+  <g id="puffs"><circle cx="820" cy="470" r="140"/><circle cx="950" cy="380" r="180"/><circle cx="1110" cy="330" r="205"/><circle cx="1280" cy="380" r="175"/><circle cx="1410" cy="460" r="135"/><circle cx="1010" cy="500" r="165"/><circle cx="1190" cy="505" r="160"/><circle cx="890" cy="545" r="115"/><circle cx="1330" cy="545" r="118"/><circle cx="760" cy="545" r="85"/><circle cx="1480" cy="540" r="80"/><circle cx="1100" cy="560" r="150"/></g>
+  <clipPath id="cc"><circle cx="820" cy="470" r="140"/><circle cx="950" cy="380" r="180"/><circle cx="1110" cy="330" r="205"/><circle cx="1280" cy="380" r="175"/><circle cx="1410" cy="460" r="135"/><circle cx="1010" cy="500" r="165"/><circle cx="1190" cy="505" r="160"/><circle cx="890" cy="545" r="115"/><circle cx="1330" cy="545" r="118"/><circle cx="760" cy="545" r="85"/><circle cx="1480" cy="540" r="80"/><circle cx="1100" cy="560" r="150"/></clipPath>
+  <g id="cloud">
+   <use href="#puffs" transform="translate(-26 30)" style="fill:var(--cl-rim)" filter="url(#cm)"/>
+   <use href="#puffs" fill="url(#cb)" filter="url(#cs)"/>
+   <g clip-path="url(#cc)">
+    <use href="#puffs" transform="translate(14 78)" style="fill:var(--cl-shade)" opacity=".8" filter="url(#cl)"/>
+    <use href="#puffs" transform="translate(-34 -46)" style="fill:var(--cl-hi)" opacity=".85" filter="url(#cl)"/>
+   </g>
+  </g>
+ </defs>
+ <g class="dsk">
+  <use href="#cloud" transform="translate(-90 -35) scale(.32)" opacity=".55"/>
+  <use href="#cloud" transform="translate(-330 560) scale(.58)" opacity=".9"/>
+  <use href="#cloud" transform="translate(1180 470) scale(.45)" opacity=".8"/>
+  <use href="#cloud" transform="translate(330 40) scale(.85)"/>
+ </g>
+ <g class="mob">
+  <use href="#cloud" transform="translate(432 13) scale(.22)" opacity=".6"/>
+  <use href="#cloud" transform="translate(304 756) scale(.35)" opacity=".85"/>
+  <use href="#cloud" transform="translate(229 231) scale(.55)"/>
+ </g>
+</svg></div>
 <div class="app">
 <aside class="side glass">
  <span class="brand">Content studio</span>
