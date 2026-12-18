@@ -162,3 +162,11 @@ public video URL is needed (to confirm in phase 4).
 - No automated logged-in browsing of Instagram. Official API only.
 - Use music only if you have the rights to it. Never reuse another creator's footage, voice or exact words.
 - Plan usage: a full video can use a good part of a day's Pro allowance. Max gives more room for several reels a day.
+
+## 8. Dashboard: Content studio (built Dec 18, 2026)
+
+One page for the whole loop: **Today** (idea box → Claude drafts hooks, script or slides, caption),
+**Pipeline** (reels: Idea → Script → Film → Edit → Trial reels → Post; carousels: Idea → Slides → Design → Post,
+with an Approve button at each step), **Calendar** (next 14 days, open slots), **Ideas** (outlier inbox),
+**Brain** (profile, voice, stories, styles) and **Review** (results 72 h after posting).
+Carousels are in scope. Details and the data layout: `dashboard/README.md`.

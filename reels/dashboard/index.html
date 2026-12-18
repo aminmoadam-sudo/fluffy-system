@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content studio</title>
+<meta name="claude:search" content="A content studio for planning and producing Instagram reels and carousels. Type an idea and Claude drafts hooks, a talking-head script or carousel slides and a caption; each post then moves through steps from idea to posted, with approvals, trial-reel variants, a two-week calendar, an outlier ideas inbox, a brand brain and a results review. Black and white with a mint accent, built for a phone. Also known as a content pipeline, editorial calendar or creator dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);
+ --line:light-dark(#e3e3e3,#262626);--soft:light-dark(#f4f4f4,#161616);
+ --mint:#b8f5d0;--onmint:#0b0b0b;--acc:light-dark(#0b0b0b,#b8f5d0);--onacc:light-dark(#ffffff,#0b0b0b);
+ --field:light-dark(#b8f5d0,#121a15);--onfield:light-dark(#0b0b0b,#e8fff0);--fieldline:light-dark(#0b0b0b,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+p{margin:0}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+button.ghost{border-color:var(--line)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #3fbf77;outline-offset:2px}
+input,textarea,select{font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{resize:vertical;min-height:88px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.band{padding-block:clamp(22px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scroll{overflow-x:auto}
+
+header{border-bottom:1.5px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:5}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px) 4px}
+header .brand{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px}
+#sync{font-size:13px;color:var(--mute)}
+nav{display:flex;gap:4px;padding:0 max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:12px 12px 10px;font-weight:600;font-size:15px;border-bottom:3px solid transparent;color:var(--mute)}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+nav a b{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--mint);color:var(--onmint);font-size:12px;text-align:center}
+
+section[data-view]{display:none}section[data-view].on{display:block}
+
+/* Today */
+.today{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border-bottom:1.5px solid var(--ink)}
+.ideabox{background:var(--field);color:var(--onfield);padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.ideabox textarea{background:transparent;border-color:var(--fieldline);color:var(--onfield);min-height:130px;font-size:18px}
+.ideabox textarea::placeholder{color:currentColor;opacity:.55}
+.seg{display:inline-flex;border:1.5px solid var(--fieldline);border-radius:10px;overflow:hidden}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;padding:10px 16px;font-size:15px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.seg input:checked+label{background:var(--fieldline);color:light-dark(#b8f5d0,#0b0b0b)}
+.seg input:focus-visible+label{outline:3px solid #3fbf77}
+.ideabox button{border-color:var(--fieldline);color:var(--onfield)}
+.ideabox button.pri{background:var(--fieldline);color:light-dark(#b8f5d0,#0b0b0b)}
+.agenda{padding:clamp(22px,4vw,48px) max(5vw,16px);display:grid;gap:22px;align-content:start}
+.big{font-family:"Space Grotesk",sans-serif;font-size:clamp(40px,6vw,64px);font-weight:700;line-height:1}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week div{text-align:center;font-size:13px;color:var(--mute)}
+.week i{display:block;height:40px;border-radius:8px;border:1.5px solid var(--line);margin-bottom:4px}
+.week i.done{background:var(--ink);border-color:var(--ink)}
+.week i.plan{border-color:var(--ink);border-style:dashed}
+.week .now{color:var(--ink);font-weight:700}
+
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);cursor:pointer;text-align:left;width:100%;display:block;font-weight:400}
+.card:hover{border-color:var(--ink)}
+.card h3{font-size:17px;margin:6px 0 4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.tag.you{background:var(--mint);color:var(--onmint);border-color:var(--mint)}
+.tag.fmt{border-color:var(--ink);color:var(--ink)}
+.list{display:grid;gap:10px}
+
+/* Steps bar */
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.steps div{padding:12px 8px;border-left:1.5px solid var(--ink);text-align:center}
+.steps div:first-child{border-left:0}
+.steps b{display:block;font-family:"Space Grotesk",sans-serif;font-size:26px}
+.steps span{font-size:13px;color:var(--mute)}
+
+/* Pipeline board */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.col{scroll-snap-align:start;display:grid;gap:10px;align-content:start}
+.col>header{position:static;border:0;border-bottom:1.5px solid var(--ink);padding:0 0 8px;background:none}
+.col>header h3{display:flex;justify-content:space-between}
+.col>header p{font-size:13px;color:var(--mute)}
+.filter{margin:0 0 18px}
+
+/* Calendar */
+.days{display:grid;gap:0;border-top:1.5px solid var(--ink)}
+.day{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.day.today-row .dt{background:var(--mint);color:var(--onmint)}
+.dt{border-radius:10px;padding:6px 10px;align-self:start}
+.dt b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px}
+.slot{border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Ideas table */
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mult{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px}
+
+/* Review */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;margin:18px 0 26px}
+.kpis div{padding:16px;border-left:1.5px solid var(--ink)}.kpis div:first-child{border-left:0;background:var(--mint);color:var(--onmint)}
+.kpis b{display:block;font-family:"Space Grotesk",sans-serif;font-size:clamp(28px,4vw,40px)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 70px;gap:10px;align-items:center}
+.bar i{display:block;height:22px;background:var(--ink);border-radius:4px}
+.bar i.win{background:#3fbf77}
+.bar span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Brain */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
+
+/* Dialog */
+dialog{border:0;padding:0;width:min(860px,100%);max-width:100%;max-height:100%;height:100%;margin:0 0 0 auto;background:var(--bg);color:var(--ink);border-left:1.5px solid var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dlg{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.dlg>header{position:static;padding:14px max(4vw,16px);display:flex;justify-content:space-between;gap:10px;align-items:start}
+.dlg .body{overflow:auto;padding:4px max(4vw,16px) 24px}
+.dlg footer{border-top:1.5px solid var(--ink);padding:12px max(4vw,16px);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.ttl{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:24px;border:0;padding:0;border-radius:0;background:none}
+.stepper{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px;padding-bottom:4px}
+.stepper span{flex:none;font-size:13px;padding:6px 10px;border-radius:99px;border:1.5px solid var(--line);color:var(--mute)}
+.stepper span.done{border-color:var(--ink);color:var(--ink)}
+.stepper span.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.who{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.hooks{display:grid;gap:8px}
+.hooks label{margin:0;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:500;cursor:pointer}
+.hooks input{width:20px;height:20px;margin-top:2px;flex:none}
+.hooks label:has(input:checked){border-color:var(--ink)}
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 10px}
+.slide{flex:none;width:min(280px,78%);aspect-ratio:4/5;scroll-snap-align:start;border-radius:12px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:#0b0b0b;color:#fff;border:1.5px solid #0b0b0b}
+.slide:nth-child(odd){background:var(--mint);color:#0b0b0b}
+.slide h4{font-family:"Space Grotesk",sans-serif;font-size:24px;line-height:1.08;margin:0}
+.slide p{font-size:14px;line-height:1.4;margin-top:10px}
+.slide small{font-size:12px;opacity:.75;display:flex;justify-content:space-between}
+.sl-edit{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1.4fr) 36px;gap:8px;align-items:start;margin-bottom:8px}
+.sl-edit b{padding-top:10px;text-align:center}
+.sl-edit textarea{min-height:44px}
+.trials{display:grid;gap:10px}
+.trial{border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips label{margin:0;font-weight:500;font-size:14px;display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;min-height:36px}
+.chips input{width:16px;height:16px}
+.chips label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:14px;color:var(--mute);min-height:20px}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:22px;display:grid;gap:10px;justify-items:start}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:820px){
+ .today{grid-template-columns:minmax(0,1fr)}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .steps div:nth-child(5){border-left:0}
+ .steps div:nth-child(n+5){border-top:1.5px solid var(--ink)}
+ .day{grid-template-columns:84px minmax(0,1fr)}
+ .sl-edit{grid-template-columns:26px minmax(0,1fr) 36px}
+ .sl-edit textarea.b{grid-column:2}
+ .kpis{grid-template-columns:minmax(0,1fr)}
+ .kpis div{border-left:0;border-top:1.5px solid var(--ink)}.kpis div:first-child{border-top:0}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="top"><span class="brand">Content studio</span><span id="sync">Connecting…</span></div>
+ <nav id="nav" aria-label="Sections">
+  <a href="#today">Today</a><a href="#pipeline">Pipeline</a><a href="#calendar">Calendar</a><a href="#ideas">Ideas</a><a href="#brain">Brain</a><a href="#review">Review</a>
+ </nav>
+</header>
+
+<main>
+<section data-view="today">
+ <div class="today">
+  <form class="ideabox" id="ideaForm">
+   <h1>What's your idea today?</h1>
+   <p style="margin:10px 0 16px">Type it messy. Claude turns it into hooks, a script or slides, and a caption in your voice.</p>
+   <textarea id="idea" aria-label="Your idea" placeholder="e.g. Coaches waste hours on DMs that never close. Show the 3-step follow-up I use instead."></textarea>
+   <div class="row" style="margin-top:14px;justify-content:space-between">
+    <div class="seg" role="radiogroup" aria-label="Format">
+     <input type="radio" name="fmt" id="fmtReel" value="reel" checked><label for="fmtReel">Reel</label>
+     <input type="radio" name="fmt" id="fmtCar" value="carousel"><label for="fmtCar">Carousel</label>
+     <input type="radio" name="fmt" id="fmtAny" value="any"><label for="fmtAny">Not sure</label>
+    </div>
+    <div class="row">
+     <button type="button" id="saveIdea">Save idea</button>
+     <button type="submit" class="pri" id="draftIdea">Draft it with Claude</button>
+    </div>
+   </div>
+   <p class="status" id="ideaStatus" style="margin-top:10px;color:inherit"></p>
+  </form>
+  <div class="agenda">
+   <div>
+    <p class="mute small" id="todayDate"></p>
+    <div id="todayPost"></div>
+   </div>
+   <div>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h3>This week</h3><span class="mute small" id="weekNote"></span></div>
+    <div class="week" id="week" style="margin-top:10px"></div>
+   </div>
+   <div>
+    <h3 style="margin-bottom:10px">Needs your OK</h3>
+    <div class="list" id="needs"></div>
+   </div>
+  </div>
+ </div>
+ <div class="band"><div class="wrap">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Where everything is</h2><a href="#pipeline" class="small">Open the pipeline</a></div>
+  <div class="steps" id="stepsBar"></div>
+ </div></div>
+</section>
+
+<section data-view="pipeline" class="band"><div class="wrap">
+ <div class="row" style="justify-content:space-between;margin-bottom:14px"><h1>Pipeline</h1><button class="pri" id="newPost">New post</button></div>
+ <div class="seg filter" role="radiogroup" aria-label="Show" style="--fieldline:var(--ink)">
+  <input type="radio" name="pf" id="pfReel" value="reel" checked><label for="pfReel">Reels</label>
+  <input type="radio" name="pf" id="pfCar" value="carousel"><label for="pfCar">Carousels</label>
+ </div>
+ <div class="board" id="board"></div>
+</div></section>
+
+<section data-view="calendar" class="band"><div class="wrap">
+ <div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Next two weeks</h1><span class="mute small" id="calNote"></span></div>
+ <p class="mute" style="margin-bottom:18px">Open a post to change its day. Empty days show what's ready to fill them.</p>
+ <div class="days" id="days"></div>
+</div></section>
+
+<section data-view="ideas" class="band"><div class="wrap">
+ <h1>Ideas</h1>
+ <p class="mute" style="margin:8px 0 20px;max-width:70ch">Reels from your watchlist that did 5× or more their account's normal. Claude adds them every morning at 7:00 Eastern. Tap <b>Make this</b> to start your version.</p>
+ <div id="outliers"></div>
+</div></section>
+
+<section data-view="brain" class="band"><div class="wrap">
+ <div class="row" style="justify-content:space-between"><h1>Brain</h1><button class="pri" id="saveBrain">Save</button></div>
+ <p class="mute" style="margin:8px 0 6px;max-width:70ch">Everything Claude knows about you. Every draft reads this first, so the more of you it holds, the less it sounds like a robot.</p>
+ <p class="status" id="brainStatus"></p>
+ <form id="brainForm" class="two">
+  <div>
+   <label for="bHandle">Instagram handle</label><input id="bHandle">
+   <label for="bNiche">Niche</label><input id="bNiche">
+   <label for="bViewer">Who watches you</label><input id="bViewer">
+   <label for="bKeyword">Comment keyword</label><input id="bKeyword">
+   <label for="bOffer">What the keyword sends</label><input id="bOffer">
+   <label for="bPerDay">Posts per day</label><input id="bPerDay" type="number" min="1" max="10" inputmode="numeric">
+  </div>
+  <div>
+   <label for="bVoice">How you talk: paste 3–5 of your scripts or captions</label><textarea id="bVoice" style="min-height:170px"></textarea>
+   <label for="bStories">Your stories, results and numbers Claude may use</label><textarea id="bStories" style="min-height:120px"></textarea>
+   <label for="bAvoid">Never say or do</label><textarea id="bAvoid"></textarea>
+  </div>
+ </form>
+ <div class="row" style="justify-content:space-between;margin:36px 0 12px"><h2>Styles</h2><button id="newStyle">New style</button></div>
+ <p class="mute" style="margin-bottom:14px;max-width:70ch">Editing looks the Editor and Carousel builder follow, written as rules with numbers. Every fix you ask for gets added here.</p>
+ <div class="list" id="styles"></div>
+</div></section>
+
+<section data-view="review" class="band"><div class="wrap">
+ <h1 id="revTitle">Results</h1>
+ <div class="kpis" id="kpis"></div>
+ <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Every post, by views</h2><span class="mute small">Read 72 hours after posting</span></div>
+ <div class="bars" id="bars"></div>
+</div></section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dTitle"><div class="dlg">
+ <header>
+  <div style="flex:1">
+   <div class="row" id="dTags"></div>
+   <input class="ttl" id="dTitle" aria-label="Title">
+   <div class="stepper" id="dSteps"></div>
+  </div>
+  <button class="ghost sm" id="dClose" aria-label="Close" autofocus>Close</button>
+ </header>
+ <div class="body" id="dBody"></div>
+ <footer>
+  <span class="status" id="dStatus"></span>
+  <div class="row"><button class="ghost" id="dBack">Back a step</button><button class="pri" id="dNext">Approve</button></div>
+ </footer>
+</div></dialog>
+
+<dialog id="sdlg" aria-labelledby="sName" style="width:min(640px,100%)"><div class="dlg">
+ <header><input class="ttl" id="sName" aria-label="Style name" placeholder="Style name"><button class="ghost sm" id="sClose" autofocus>Close</button></header>
+ <div class="body">
+  <label for="sFmt">For</label><select id="sFmt"><option value="reel">Reels</option><option value="carousel">Carousels</option></select>
+  <label for="sRules">Rules</label><textarea id="sRules" style="min-height:300px"></textarea>
+ </div>
+ <footer><button class="ghost" id="sDel">Delete</button><button class="pri" id="sSave">Save style</button></footer>
+</div></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmtN=n=>n==null||n===''?'–':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(Math.round(n));
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const FLOWS={
+ reel:[['idea','Idea','Strategist','Pick the angle. Approve to send it to the Scriptwriter.'],
+  ['script','Script','Scriptwriter','Pick a hook and tidy the script. Approve when you would say it out loud.'],
+  ['film','Film','You','Film one vertical take reading the script, then drop it in Drive → Reels/Inbox. Approve once it is uploaded.'],
+  ['edit','Edit','Editor','Claude cuts, captions and adds the hook text and zooms. Approve the edit when it looks right.'],
+  ['trials','Trial reels','Trial reels','Pick what each trial version changes. Claude renders them; approve the set.'],
+  ['post','Post','Social media manager','Check the caption and day. Approve and Claude posts it as a trial reel.']],
+ carousel:[['idea','Idea','Strategist','Pick the angle. Approve to send it to the Carousel builder.'],
+  ['slides','Slides','Carousel builder','Edit the words on each slide. Approve when every slide earns the swipe.'],
+  ['design','Design','Carousel builder','Claude lays the slides out in your style. Approve the designed set.'],
+  ['post','Post','Social media manager','Check the caption and day. Approve and Claude posts it.']]};
+const TRIAL_METHODS=['New hook text','Different first line','New cover','Closer crop','Mirrored','1.1× speed','New font','Brighter','Music swap'];
+const DEFAULT_TRIALS=[{label:'Trial 1',methods:['New hook text']},{label:'Trial 2',methods:['Different first line','Closer crop']},{label:'Trial 3',methods:['Mirrored','1.1× speed']}];
+
+const S={posts:new Map(),outliers:[],styles:[],brain:{},loaded:false,db:null,sample:null,open:null,filter:'reel'};
+const flow=p=>FLOWS[p.format]||FLOWS.reel;
+const stepIdx=p=>p.stage==='posted'?flow(p).length:Math.max(0,flow(p).findIndex(s=>s[0]===p.stage));
+const needsYou=p=>p.stage!=='posted'&&(p.ready===true||['idea','film','post'].includes(p.stage)||(p.stage==='script'&&!!p.script)||(p.stage==='slides'&&(p.slides||[]).length>0));
+const waiting=p=>{if(p.stage==='posted')return 'Posted';const s=flow(p)[stepIdx(p)];return needsYou(p)?'Needs you':(s?.[2]||'Claude')+' is on it'};
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* ---------- routing ---------- */
+const VIEWS=['today','pipeline','calendar','ideas','brain','review'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ renderAll()}
+addEventListener('hashchange',route);
+
+/* ---------- rendering ---------- */
+function card(p){const f=flow(p),i=stepIdx(p);
+ return `<button class="card" data-open="${esc(p._id)}"><div class="row" style="gap:6px"><span class="tag fmt">${p.format==='carousel'?'Carousel':'Reel'}</span>${needsYou(p)?'<span class="tag you">Needs you</span>':`<span class="tag">${esc(waiting(p))}</span>`}${p.date?`<span class="tag">${esc(dayLabel(p.date))}</span>`:''}</div><h3>${esc(p.title||'Untitled')}</h3><p class="small mute">${p.stage==='posted'?'Posted':'Step '+(i+1)+' of '+f.length+': '+esc(f[i]?.[1]||'')}</p></button>`}
+function dayLabel(s){const d=parseYmd(s);return `${DOW[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}`}
+const posts=()=>[...S.posts.values()].sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))||String(b.created||'').localeCompare(String(a.created||'')));
+
+function renderToday(){
+ const now=new Date(),t=ymd(now);
+ $('todayDate').textContent=`${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()]}, ${MON[now.getMonth()]} ${now.getDate()}`;
+ const today=posts().filter(p=>p.date===t);
+ $('todayPost').innerHTML=!S.loaded?'<p class="mute">Loading your posts…</p>':today.length?`<h2 style="margin-bottom:10px">Today's post</h2><div class="list">${today.map(card).join('')}</div>`:`<h2>Nothing planned for today</h2><p class="mute" style="margin:8px 0 12px">Type an idea on the left, or put a ready post on today.</p><a href="#calendar">Open the calendar</a>`;
+ const mon=addDays(now,-((now.getDay()+6)%7));let done=0,plan=0;
+ $('week').innerHTML=[0,1,2,3,4,5,6].map(k=>{const d=addDays(mon,k),s=ymd(d),ps=posts().filter(p=>p.date===s);const dn=ps.some(p=>p.stage==='posted');if(dn)done++;else if(ps.length)plan++;return `<div class="${s===t?'now':''}"><i class="${dn?'done':ps.length?'plan':''}"></i>${DOW[d.getDay()]}</div>`}).join('');
+ $('weekNote').textContent=`${done} posted · ${plan} planned · goal ${(+S.brain.perDay||1)*7}`;
+ const n=posts().filter(needsYou);
+ $('needs').innerHTML=!S.loaded?'':n.length?n.slice(0,6).map(card).join(''):'<p class="mute">Nothing waiting on you.</p>';
+ const all=posts(),cnt=k=>all.filter(p=>p.stage===k).length;
+ const cols=[['idea','Ideas'],['script','Scripts',['slides']],['film','To film'],['edit','Editing',['design']],['trials','Trials'],['post','Ready to post'],['posted','Posted']];
+ $('stepsBar').innerHTML=cols.map(([k,l,extra])=>`<div><b>${cnt(k)+(extra||[]).reduce((a,x)=>a+cnt(x),0)}</b><span>${l}</span></div>`).join('');
+ const badge=n.length;const a=document.querySelector('#nav a[href="#today"]');a.innerHTML='Today'+(badge?`<b>${badge}</b>`:'');
+}
+
+function renderBoard(){const f=FLOWS[S.filter],ps=posts().filter(p=>(p.format||'reel')===S.filter);
+ const cols=[...f.map(s=>[s[0],s[1],s[2]]),['posted','Posted','']];
+ $('board').innerHTML=cols.map(([k,l,who])=>{const c=ps.filter(p=>p.stage===k);return `<div class="col"><header><h3>${esc(l)}<span class="mute">${c.length}</span></h3>${who?`<p>${esc(who)}</p>`:''}</header>${c.map(card).join('')||'<p class="small mute">Empty</p>'}</div>`}).join('');
+}
+
+function renderCalendar(){const now=new Date(),t=ymd(now),per=+S.brain.perDay||1;
+ const ready=posts().filter(p=>!p.date&&p.stage!=='posted');
+ $('calNote').textContent=ready.length?`${ready.length} post${ready.length>1?'s':''} without a day`:'';
+ $('days').innerHTML=Array.from({length:14},(_,k)=>{const d=addDays(now,k),s=ymd(d),ps=posts().filter(p=>p.date===s);
+  const open=Math.max(0,per-ps.length);
+  return `<div class="day ${s===t?'today-row':''}"><div class="dt">${DOW[d.getDay()]}<b>${MON[d.getMonth()]} ${d.getDate()}</b></div><div class="list">${ps.map(card).join('')}${open?`<div class="slot"><span class="mute small">Open slot</span>${ready.length?`<select aria-label="Put a post on ${esc(dayLabel(s))}" data-fill="${s}" style="width:auto;max-width:100%"><option value="">Put a post here…</option>${ready.map(p=>`<option value="${esc(p._id)}">${esc(p.title||'Untitled')}</option>`).join('')}</select>`:'<a class="small" href="#today">Add an idea</a>'}</div>`:''}</div></div>`}).join('');
+}
+
+function renderIdeas(){const o=S.outliers.filter(x=>x.status!=='skipped').sort((a,b)=>(a.status==='used')-(b.status==='used')||String(b.day||'').localeCompare(String(a.day||''))||(b.multiple||0)-(a.multiple||0));
+ if(!S.loaded){$('outliers').innerHTML='<p class="mute">Loading…</p>';return}
+ if(!o.length){$('outliers').innerHTML=`<div class="empty"><h3>No outliers yet</h3><p class="mute" style="max-width:62ch">They start arriving once your Instagram is connected. Claude reads your 7 watchlist accounts every morning and lists every reel at 5× their normal or more. Until then, paste a reel that stopped you on the Today tab and Claude will remake the idea.</p><a href="#today">Go to Today</a></div>`;return}
+ $('outliers').innerHTML=`<table class="stack"><thead><tr><th>Account</th><th>×</th><th>Views</th><th>First line</th><th>Your version</th><th></th></tr></thead><tbody>${o.map(x=>`<tr><td><a href="${/^https:\/\//.test(x.url||'')?esc(x.url):'#ideas'}">@${esc(x.account)}</a><div class="small mute">${esc(x.day||'')}</div></td><td class="num"><span class="mult">${x.multiple?(+x.multiple).toFixed(1)+'×':'–'}</span></td><td class="num">${fmtN(x.views)}<div class="small mute">normal ${fmtN(x.normal)}</div></td><td>${esc(x.firstLine||'')}${x.why?`<div class="small mute">${esc(x.why)}</div>`:''}</td><td>${esc(x.idea||'')}</td><td>${x.status==='used'?'<span class="tag">Started</span>':`<div class="row"><button class="sm pri" data-make="${esc(x._id)}">Make this</button><button class="sm ghost" data-skip="${esc(x._id)}">Skip</button></div>`}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderBrain(){const b=S.brain,map={bHandle:'handle',bNiche:'niche',bViewer:'viewer',bKeyword:'keyword',bOffer:'offer',bPerDay:'perDay',bVoice:'voice',bStories:'stories',bAvoid:'avoid'};
+ if(!renderBrain.dirty)for(const[id,k]of Object.entries(map)){const e=$(id);if(document.activeElement!==e)e.value=b[k]??''}
+ $('styles').innerHTML=S.styles.length?S.styles.map(s=>`<button class="card" data-style="${esc(s._id)}"><span class="tag fmt">${s.format==='carousel'?'Carousels':'Reels'}</span><h3>${esc(s.name||'Untitled style')}</h3><p class="small mute">${esc(String(s.rules||'').split('\n').filter(Boolean).slice(0,2).join(' · '))}</p></button>`).join(''):'<div class="empty"><p class="mute">No styles yet. Claude writes your house style from your 5 best reels; or start one yourself.</p></div>';
+}
+
+function renderReview(){const ps=posts().filter(p=>p.stage==='posted');const m=ps.filter(p=>p.metrics&&p.metrics.views!=null);
+ if(!m.length){$('revTitle').textContent='Results';$('kpis').innerHTML=`<div><b>${ps.length}</b>posted</div><div><b>–</b>views read so far</div><div><b>–</b>best post</div>`;$('bars').innerHTML='<div class="empty"><p class="mute" style="max-width:62ch">Claude reads each post\'s views, likes, comments, shares and saves 72 hours after it goes up, then writes the winners into tomorrow\'s ideas. Results appear here after your first post.</p></div>';return}
+ const tot=m.reduce((a,p)=>a+(+p.metrics.views||0),0),best=m.reduce((a,p)=>(+p.metrics.views||0)>(+a.metrics.views||0)?p:a);
+ const med=[...m].map(p=>+p.metrics.views||0).sort((a,b)=>a-b)[Math.floor(m.length/2)];
+ $('revTitle').textContent=`Best so far: ${best.title||'Untitled'}, ${fmtN(best.metrics.views)} views`;
+ $('kpis').innerHTML=`<div><b>${fmtN(tot)}</b>views across ${m.length} posts</div><div><b>${fmtN(med)}</b>your normal (median)</div><div><b>${m.filter(p=>(+p.metrics.views||0)>=med*2).length}</b>posts at 2× normal or more</div>`;
+ const max=Math.max(...m.map(p=>+p.metrics.views||0),1);
+ $('bars').innerHTML=[...m].sort((a,b)=>(b.metrics.views||0)-(a.metrics.views||0)).map(p=>`<button class="card bar" data-open="${esc(p._id)}" style="padding:8px 10px"><span>${esc(p.title||'Untitled')}</span><i class="${(+p.metrics.views||0)>=med*2?'win':''}" style="width:${Math.max(2,(+p.metrics.views||0)/max*100)}%"></i><span class="num" style="text-align:right">${fmtN(p.metrics.views)}</span></button>`).join('');
+}
+
+function renderAll(){renderToday();renderBoard();renderCalendar();renderIdeas();renderBrain();renderReview()}
+
+/* ---------- saving ---------- */
+const queue=new Map();
+function save(id,patch,now){const q=queue.get(id)||{patch:{},timer:0,chain:Promise.resolve()};Object.assign(q.patch,patch);queue.set(id,q);
+ const p=S.posts.get(id);if(p)Object.assign(p,patch);
+ clearTimeout(q.timer);q.timer=setTimeout(()=>flush(id),now?0:700);if(S.open===id)$('dStatus').textContent='Saving…'}
+function flush(id){const q=queue.get(id);if(!q||!Object.keys(q.patch).length)return q?.chain;const patch={...q.patch,updated:new Date().toISOString()};q.patch={};
+ q.chain=q.chain.then(()=>S.db.doc('posts/'+id).update(patch)).then(()=>{if(S.open===id)$('dStatus').textContent='Saved'}).catch(e=>{if(S.open===id)$('dStatus').textContent='Not saved: '+(e?.message||e?.code||'error');toast('Could not save. Check your connection.')});return q.chain}
+async function createPost(data){if(!S.db){toast('Sign in to save posts.');return null}
+ const ref=S.db.collection('posts').doc();const now=new Date().toISOString();
+ const doc={title:'',format:'reel',stage:'idea',idea:'',source:'mine',hooks:[],hook:0,script:'',caption:'',slides:[],trials:DEFAULT_TRIALS,date:'',notes:'',ready:false,created:now,updated:now,...data};
+ try{await ref.set(doc);S.posts.set(ref.id,{...doc,_id:ref.id});renderAll();return ref.id}catch(e){toast('Could not save: '+(e?.message||e?.code));return null}}
+
+/* ---------- Claude ---------- */
+function brainText(){const b=S.brain;return `About the creator (Instagram @${b.handle||'unknown'}):
+- Niche: ${b.niche||'not set'}
+- Viewer: ${b.viewer||'not set'}
+- Comment keyword: "${b.keyword||''}" which sends: ${b.offer||'not set'}
+- Their own words, to copy the voice: ${b.voice||'(none given yet; write plainly, short sentences, direct, no hype)'}
+- Stories and numbers that are true for them: ${b.stories||'(none given; never invent results, use {{number}} placeholders)'}
+- Never: ${b.avoid||'(nothing listed)'}`}
+const RULES=`Rules: Write in the creator's voice, plain and direct, one short sentence per line. Talk to the viewer as "you". Use only claims that are true for the creator; where a number is needed, write {{number}}. No emojis, no hashtags in the script. The CTA asks viewers to comment the keyword to get what it sends.`;
+async function askClaude(prompt){if(!S.sample)throw new Error('Claude is not available in this view.');return S.sample.json(prompt,{modelTier:'default'})}
+async function draftFromIdea(idea,fmt){
+ const prompt=`${brainText()}
+
+${RULES}
+
+The creator's idea for today: """${idea}"""
+Format wanted: ${fmt==='any'?'choose the better fit: a talking-head reel or an Instagram carousel':fmt==='carousel'?'Instagram carousel (4:5 slides)':'talking-head reel, filmed in one vertical take, 25 to 40 seconds spoken'}.
+
+Return JSON only, with these keys:
+{"title": short working title (max 8 words),
+ "format": "reel" or "carousel",
+ "why": one sentence on why this will make the viewer stop,
+ "hooks": [3 different hooks, each under 12 words, each a different type: bold claim, question, mistake/call-out],
+ "script": for a reel, the full script after the hook, one sentence per line separated by \\n, ending with the keyword CTA; "" for a carousel,
+ "slides": for a carousel, 7 slides as [{"h": slide headline under 9 words, "b": supporting line under 28 words or ""}], slide 1 is the hook, the last slide is the keyword CTA; [] for a reel,
+ "caption": Instagram caption under 60 words whose first line repeats the CTA with the keyword}`;
+ return askClaude(prompt)}
+
+/* ---------- post dialog ---------- */
+function openPost(id){const p=S.posts.get(id);if(!p)return;S.open=id;$('dStatus').textContent='';drawDialog();if(!$('dlg').open)$('dlg').showModal()}
+function drawDialog(){const p=S.posts.get(S.open);if(!p)return;const f=flow(p),i=stepIdx(p);
+ $('dTags').innerHTML=`<span class="tag fmt">${p.format==='carousel'?'Carousel':'Reel'}</span>${p.source==='outlier'&&/^https:\/\//.test(p.sourceUrl||'')?`<a class="tag" href="${esc(p.sourceUrl)}">From an outlier</a>`:''}`;
+ $('dTitle').value=p.title||'';
+ $('dSteps').innerHTML=f.map((s,k)=>`<span class="${k<i?'done':k===i?'cur':''}">${esc(s[1])}</span>`).join('')+`<span class="${p.stage==='posted'?'cur':''}">Posted</span>`;
+ const cur=f[i];
+ const hooks=(p.hooks||[]);
+ const isCar=p.format==='carousel';
+ const slides=p.slides||[];
+ $('dBody').innerHTML=`
+ ${p.stage!=='posted'&&cur?`<div class="who"><b>${esc(cur[2])}</b> · ${esc(cur[3])}</div>`:'<div class="who"><b>Posted.</b> Claude reads the numbers 72 hours after it went up.</div>'}
+ <div class="row" style="margin-top:14px">
+  <button class="sm" data-ai="draft">${(isCar?slides.length:p.script)?'Redraft with Claude':'Draft with Claude'}</button>
+  <button class="sm ghost" data-ai="hooks">New hooks</button>
+  <button class="sm ghost" data-ai="caption">New caption</button>
+  <span class="status" id="aiStatus"></span>
+ </div>
+ <label for="dIdea">Idea</label><textarea id="dIdea" data-f="idea">${esc(p.idea)}</textarea>
+ <label>Hook</label>
+ <div class="hooks" id="dHooks">${hooks.length?hooks.map((h,k)=>`<label><input type="radio" name="hk" value="${k}" ${+p.hook===k?'checked':''}><span>${esc(h)}</span></label>`).join(''):'<p class="small mute">No hooks yet. Draft with Claude, or write your own below.</p>'}</div>
+ <input id="dHookEdit" aria-label="Edit the chosen hook" style="margin-top:8px" value="${esc(hooks[+p.hook||0]||'')}" placeholder="Write or edit the hook">
+ ${isCar?`
+  <label>Slides</label>
+  <div class="slides" id="dSlides">${slides.map((s,k)=>`<div class="slide"><div><h4>${esc(s.h)}</h4>${s.b?`<p>${esc(s.b)}</p>`:''}</div><small><span>@${esc(S.brain.handle||'')}</span><span>${k+1}/${slides.length}</span></small></div>`).join('')||'<p class="small mute">No slides yet.</p>'}</div>
+  <div class="row" style="margin-bottom:12px"><button class="sm ghost" data-sl="prev" aria-label="Previous slide">Previous</button><button class="sm ghost" data-sl="next" aria-label="Next slide">Next</button><button class="sm ghost" id="copySlides">Copy slide text</button></div>
+  <div id="dSlideEdit">${slides.map((s,k)=>`<div class="sl-edit"><b>${k+1}</b><textarea data-sh="${k}" aria-label="Slide ${k+1} headline">${esc(s.h)}</textarea><textarea class="b" data-sb="${k}" aria-label="Slide ${k+1} text">${esc(s.b)}</textarea><button class="sm ghost" data-sdel="${k}" aria-label="Remove slide ${k+1}">✕</button></div>`).join('')}</div>
+  <button class="sm ghost" id="addSlide">Add slide</button>`:`
+  <label for="dScript">Script</label><textarea id="dScript" data-f="script" style="min-height:220px">${esc(p.script)}</textarea>
+  <label for="dFootage">Footage file in Drive</label><input id="dFootage" data-f="footage" value="${esc(p.footage)}" placeholder="e.g. Reels/Inbox/IMG_2041.MOV">
+  <label>Trial reels</label>
+  <div class="trials">${(p.trials||DEFAULT_TRIALS).map((t,k)=>`<div class="trial"><b>${esc(t.label||'Trial '+(k+1))}</b><div class="chips">${TRIAL_METHODS.map(m=>`<label><input type="checkbox" data-trial="${k}" value="${esc(m)}" ${(t.methods||[]).includes(m)?'checked':''}>${esc(m)}</label>`).join('')}</div></div>`).join('')}</div>`}
+ <label for="dCaption">Caption</label><textarea id="dCaption" data-f="caption">${esc(p.caption)}</textarea>
+ <div class="two">
+  <div><label for="dDate">Post day</label><input type="date" id="dDate" value="${esc(p.date)}"></div>
+  <div><label for="dFmt">Format</label><select id="dFmt"><option value="reel" ${p.format!=='carousel'?'selected':''}>Reel</option><option value="carousel" ${p.format==='carousel'?'selected':''}>Carousel</option></select></div>
+ </div>
+ ${p.editUrl&&/^https:\/\//.test(p.editUrl)?`<p style="margin-top:14px"><a href="${esc(p.editUrl)}">Open the edit</a></p>`:''}
+ ${p.postedUrl&&/^https:\/\//.test(p.postedUrl)?`<p style="margin-top:8px"><a href="${esc(p.postedUrl)}">Open the posted ${isCar?'carousel':'reel'}</a></p>`:''}
+ <label for="dNotes">Notes for Claude</label><textarea id="dNotes" data-f="notes" placeholder="e.g. captions smaller, cut the second line">${esc(p.notes)}</textarea>
+ <div class="row" style="margin-top:22px"><button class="sm ghost" id="dDelete">Delete post</button></div>`;
+ $('dBack').disabled=i===0;
+ $('dNext').textContent=p.stage==='posted'?'Done':i===f.length-1?'Approve to post':'Approve '+cur[1].toLowerCase();
+ $('dNext').disabled=p.stage==='posted';
+}
+$('dClose').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{const id=S.open;S.open=null;if(id)flush(id);renderAll()});
+$('dTitle').addEventListener('input',e=>save(S.open,{title:e.target.value}));
+$('dBody').addEventListener('input',e=>{const t=e.target,p=S.posts.get(S.open);if(!p)return;
+ if(t.dataset.f)return save(S.open,{[t.dataset.f]:t.value});
+ if(t.id==='dHookEdit'){const h=[...(p.hooks||[])];const k=+p.hook||0;if(!h.length)h.push('');h[k]=t.value;const lab=$('dHooks').querySelectorAll('label span')[k];if(lab)lab.textContent=t.value;return save(S.open,{hooks:h,hook:k})}
+ if(t.dataset.sh!=null||t.dataset.sb!=null){const sl=(p.slides||[]).map(s=>({...s}));const k=+(t.dataset.sh??t.dataset.sb);sl[k][t.dataset.sh!=null?'h':'b']=t.value;
+  const c=$('dSlides').children[k];if(c){c.querySelector('h4').textContent=sl[k].h;let pp=c.querySelector('p');if(sl[k].b){if(!pp){pp=document.createElement('p');c.firstElementChild.append(pp)}pp.textContent=sl[k].b}else if(pp)pp.remove()}
+  return save(S.open,{slides:sl})}});
+$('dBody').addEventListener('change',e=>{const t=e.target,p=S.posts.get(S.open);if(!p)return;
+ if(t.name==='hk'){save(S.open,{hook:+t.value},true);$('dHookEdit').value=(p.hooks||[])[+t.value]||''}
+ else if(t.dataset.trial!=null){const tr=(p.trials||DEFAULT_TRIALS).map(x=>({...x,methods:[...(x.methods||[])]}));const k=+t.dataset.trial;tr[k].methods=t.checked?[...tr[k].methods,t.value]:tr[k].methods.filter(m=>m!==t.value);save(S.open,{trials:tr},true)}
+ else if(t.id==='dDate'){save(S.open,{date:t.value},true)}
+ else if(t.id==='dFmt'){const fmt=t.value;const stage=FLOWS[fmt].some(s=>s[0]===p.stage)?p.stage:(p.stage==='posted'?'posted':'idea');save(S.open,{format:fmt,stage},true);drawDialog()}});
+$('dBody').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const p=S.posts.get(S.open);if(!p)return;
+ if(b.dataset.sl){const row=$('dSlides');row.scrollBy({left:(b.dataset.sl==='next'?1:-1)*(row.firstElementChild?.offsetWidth+12||280),behavior:'smooth'});return}
+ if(b.id==='addSlide'){save(S.open,{slides:[...(p.slides||[]),{h:'New slide',b:''}]},true);drawDialog();return}
+ if(b.dataset.sdel!=null){const sl=[...(p.slides||[])];sl.splice(+b.dataset.sdel,1);save(S.open,{slides:sl},true);drawDialog();return}
+ if(b.id==='copySlides'){const txt=(p.slides||[]).map((s,k)=>`${k+1}. ${s.h}${s.b?'\n'+s.b:''}`).join('\n\n');try{await navigator.clipboard.writeText(txt);toast('Slide text copied')}catch{toast('Copy was blocked')}return}
+ if(b.id==='dDelete'){if(b.dataset.sure){const id=S.open;$('dlg').close();queue.delete(id);S.posts.delete(id);renderAll();try{await S.db.doc('posts/'+id).delete();toast('Post deleted')}catch{toast('Could not delete')}}else{b.dataset.sure=1;b.textContent='Tap again to delete'}return}
+ if(b.dataset.ai){const st=$('aiStatus');st.textContent='Claude is writing…';b.disabled=true;
+  try{let r;
+   if(b.dataset.ai==='draft'){r=await draftFromIdea(p.idea||p.title,p.format);const patch={title:p.title||r.title,hooks:r.hooks||[],hook:0,caption:r.caption||''};if(p.format==='carousel')patch.slides=Array.isArray(r.slides)?r.slides.map(s=>({h:String(s.h||''),b:String(s.b||'')})):[];else patch.script=String(r.script||'');if(p.stage==='idea')patch.stage=p.format==='carousel'?'slides':'script';save(S.open,patch,true)}
+   else if(b.dataset.ai==='hooks'){r=await askClaude(`${brainText()}\n\n${RULES}\n\nIdea: """${p.idea||p.title}"""\nCurrent hooks: ${JSON.stringify(p.hooks||[])}\nWrite 3 NEW hooks for a ${p.format==='carousel'?'carousel first slide':'talking-head reel'}, each under 12 words, each a different type (bold claim, question, call-out). Return JSON: {"hooks":[...]}`);save(S.open,{hooks:r.hooks||[],hook:0},true)}
+   else{r=await askClaude(`${brainText()}\n\n${RULES}\n\nWrite an Instagram caption under 60 words for this ${p.format}. First line repeats the CTA with the keyword. Content: """${p.format==='carousel'?(p.slides||[]).map(s=>s.h+' '+s.b).join(' / '):p.script||p.idea}"""\nReturn JSON: {"caption":"..."}`);save(S.open,{caption:String(r.caption||'')},true)}
+   drawDialog();
+  }catch(err){st.textContent=err?.code==='rate_limited'?'Claude is busy. Try again in a minute.':err?.code==='not_granted'?'Claude was not allowed for this page.':'Claude could not finish: '+(err?.message||'error');b.disabled=false}}
+});
+$('dNext').onclick=()=>{const p=S.posts.get(S.open);if(!p)return;const f=flow(p),i=stepIdx(p);
+ const next=i>=f.length-1?'posted':f[i+1][0];const patch={stage:next,ready:false};if(next==='posted'&&!p.date)patch.date=ymd(new Date());
+ if(next==='posted')patch.approvedToPost=new Date().toISOString();
+ save(S.open,patch,true);toast(next==='posted'?'Approved. Claude posts it on its next run.':`Approved. Now: ${f[i+1][1]}`);drawDialog();renderAll()};
+$('dBack').onclick=()=>{const p=S.posts.get(S.open);if(!p)return;const f=flow(p),i=stepIdx(p);if(i<=0)return;save(S.open,{stage:f[i-1][0],ready:false},true);drawDialog();renderAll()};
+
+/* ---------- page events ---------- */
+document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){openPost(o.dataset.open);return}
+ const st=e.target.closest('[data-style]');if(st){openStyle(st.dataset.style);return}
+ const mk=e.target.closest('[data-make]');if(mk){const x=S.outliers.find(y=>y._id===mk.dataset.make);if(!x)return;mk.disabled=true;
+  const id=await createPost({title:x.idea?x.idea.slice(0,60):'Remake: '+(x.firstLine||'').slice(0,50),idea:`${x.idea||''}\n\nOriginal (@${x.account}, ${x.multiple?(+x.multiple).toFixed(1)+'×':''}): ${x.firstLine||''}${x.why?'\nWhy it worked: '+x.why:''}`.trim(),source:'outlier',sourceUrl:x.url||''});
+  if(id){try{await S.db.doc('outliers/'+x._id).update({status:'used',post:id})}catch{}openPost(id)}return}
+ const sk=e.target.closest('[data-skip]');if(sk){const x=S.outliers.find(y=>y._id===sk.dataset.skip);if(x){x.status='skipped';renderIdeas();try{await S.db.doc('outliers/'+x._id).update({status:'skipped'})}catch{}}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.fill&&t.value){save(t.value,{date:t.dataset.fill},true);renderAll()}
+ if(t.name==='pf'){S.filter=t.value;renderBoard()}});
+$('newPost').onclick=async()=>{const id=await createPost({format:S.filter,title:'New '+(S.filter==='carousel'?'carousel':'reel')});if(id)openPost(id)};
+$('saveIdea').onclick=async()=>{const idea=$('idea').value.trim();if(!idea){$('idea').focus();return}const fmt=document.querySelector('input[name=fmt]:checked').value;
+ const id=await createPost({idea,title:idea.split(/[.\n]/)[0].slice(0,60),format:fmt==='carousel'?'carousel':'reel'});if(id){$('idea').value='';$('ideaStatus').textContent='Saved to Ideas in the pipeline.';}};
+$('ideaForm').addEventListener('submit',async e=>{e.preventDefault();const idea=$('idea').value.trim();if(!idea){$('idea').focus();return}
+ const fmt=document.querySelector('input[name=fmt]:checked').value;const btn=$('draftIdea');btn.disabled=true;$('ideaStatus').textContent='Claude is drafting hooks, '+(fmt==='carousel'?'slides':'a script')+' and a caption…';
+ try{const r=await draftFromIdea(idea,fmt);const format=r.format==='carousel'?'carousel':'reel';
+  const id=await createPost({idea,title:String(r.title||idea.slice(0,60)),format,stage:format==='carousel'?'slides':'script',hooks:Array.isArray(r.hooks)?r.hooks.map(String):[],hook:0,
+   script:format==='reel'?String(r.script||''):'',slides:format==='carousel'&&Array.isArray(r.slides)?r.slides.map(s=>({h:String(s.h||''),b:String(s.b||'')})):[],caption:String(r.caption||''),notes:r.why?'Why it works: '+r.why:''});
+  if(id){$('idea').value='';$('ideaStatus').textContent='';openPost(id)}
+ }catch(err){$('ideaStatus').textContent=err?.code==='rate_limited'?'Claude is busy. Try again in a minute.':(!S.sample?'Claude is not available here. Your idea is still in the box; tap Save idea.':'Claude could not finish: '+(err?.message||'error'))}
+ btn.disabled=false});
+
+/* brain + styles */
+$('brainForm').addEventListener('input',()=>{renderBrain.dirty=true;$('brainStatus').textContent='Unsaved changes'});
+$('saveBrain').onclick=async()=>{if(!S.db)return toast('Sign in to save.');const d={handle:$('bHandle').value.trim().replace(/^@/,''),niche:$('bNiche').value.trim(),viewer:$('bViewer').value.trim(),keyword:$('bKeyword').value.trim(),offer:$('bOffer').value.trim(),perDay:Math.max(1,Math.min(10,+$('bPerDay').value||1)),voice:$('bVoice').value,stories:$('bStories').value,avoid:$('bAvoid').value,updated:new Date().toISOString()};
+ $('brainStatus').textContent='Saving…';try{await S.db.doc('brain/profile').set(d);S.brain=d;renderBrain.dirty=false;$('brainStatus').textContent='Saved';renderAll()}catch(e){$('brainStatus').textContent='Not saved: '+(e?.message||e?.code)}};
+let styleId=null;
+function openStyle(id){const s=S.styles.find(x=>x._id===id)||{};styleId=id||null;$('sName').value=s.name||'';$('sFmt').value=s.format||'reel';$('sRules').value=s.rules||'Captions: 3–4 words per caption, sentence case, white with black outline, centred at 62% of frame height\nText hook: top third, first 2 seconds\nPace: cut every pause over 0.3 s; about 4 cuts per 10 s\nZooms: 110% punch-in on every key line\nSafe zone: no text in the top 13%, bottom 25% or right edge\nNever cover eyes or mouth';$('sDel').hidden=!id;$('sdlg').showModal()}
+$('newStyle').onclick=()=>openStyle(null);$('sClose').onclick=()=>$('sdlg').close();
+$('sSave').onclick=async()=>{if(!S.db)return;const d={name:$('sName').value.trim()||'Untitled style',format:$('sFmt').value,rules:$('sRules').value,updated:new Date().toISOString()};
+ try{if(styleId)await S.db.doc('styles/'+styleId).set(d);else await S.db.collection('styles').add(d);$('sdlg').close();toast('Style saved')}catch(e){toast('Could not save style')}};
+$('sDel').onclick=async()=>{if(!styleId)return;if(!$('sDel').dataset.sure){$('sDel').dataset.sure=1;$('sDel').textContent='Tap again to delete';return}try{await S.db.doc('styles/'+styleId).delete()}catch{}delete $('sDel').dataset.sure;$('sDel').textContent='Delete';$('sdlg').close()};
+
+addEventListener('claude:export',e=>e.detail.setRows('#board',posts().map(p=>({Title:p.title||'',Format:p.format,Step:p.stage,Day:p.date||'',Hook:(p.hooks||[])[+p.hook||0]||'',Script:p.script||'',Slides:(p.slides||[]).map(s=>s.h+(s.b?' — '+s.b:'')).join(' | '),Caption:p.caption||'',Views:p.metrics?.views??''}))));
+
+/* ---------- boot ---------- */
+route();
+(async()=>{
+ const sync=$('sync');let timer=setTimeout(()=>{sync.textContent='Can’t reach your saved posts yet'},10000);
+ const db=await window.claude?.use?.('db');S.db=db;
+ if(!db){clearTimeout(timer);sync.textContent='Sign in to save';S.loaded=true;renderAll();return}
+ const done=snap=>{S.loaded=true;if(!snap.metadata.fromCache){clearTimeout(timer);sync.textContent='Saved and synced'}};
+ const fail=e=>{clearTimeout(timer);sync.textContent=e?.code==='revoked'?'Offline':'Can’t reach your saved posts';S.loaded=true;renderAll()};
+ db.collection('posts').onSnapshot(snap=>{const m=new Map();for(const d of snap.docs){const local=queue.get(d.id);m.set(d.id,{...d.data(),...(local?.patch||{}),_id:d.id})}S.posts=m;done(snap);renderAll();if(S.open&&!S.posts.has(S.open))$('dlg').close()},fail);
+ db.collection('outliers').onSnapshot(snap=>{S.outliers=snap.docs.map(d=>({...d.data(),_id:d.id}));done(snap);renderIdeas();renderToday()},fail);
+ db.collection('styles').onSnapshot(snap=>{S.styles=snap.docs.map(d=>({...d.data(),_id:d.id}));renderBrain()},fail);
+ db.doc('brain/profile').onSnapshot(snap=>{S.brain=snap.exists?{...snap.data()}:{};renderAll()},fail);
+})();
+(async()=>{const s=await window.claude?.use?.('sample');S.sample=s;if(!s){$('draftIdea').hidden=true;document.querySelectorAll('[data-ai]').forEach(b=>b.hidden=true)}})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
