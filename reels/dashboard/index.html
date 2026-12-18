@@ -417,7 +417,8 @@ dialog::backdrop{background:rgb(16 30 80/.28)}
 
 <section data-view="ideas" ><div class="glass pane">
  <h1>Ideas</h1>
- <p class="mute" style="margin:8px 0 20px;max-width:70ch">Reels from your watchlist that did 5× or more their account's normal. Claude adds them every morning at 7:00 Eastern. Tap <b>Make this</b> to start your version.</p>
+ <p class="mute" style="margin:8px 0 20px;max-width:70ch">Every morning at 7:00 Eastern Claude lists a few reels from your watchlist that did 5× or more their account's normal. Nothing is spent until you choose: tap <b>Pick this</b> and Sandcastles uses 1 credit to map its beats, then Claude writes your version.</p>
+ <p class="small mute" id="credits" style="margin:-8px 0 16px"></p>
  <div id="outliers"></div>
 </div></section>
 
@@ -511,7 +512,7 @@ const FLOWS={
 const TRIAL_METHODS=['New hook text','Different first line','New cover','Closer crop','Mirrored','1.1× speed','New font','Brighter','Music swap'];
 const DEFAULT_TRIALS=[{label:'Trial 1',methods:['New hook text']},{label:'Trial 2',methods:['Different first line','Closer crop']},{label:'Trial 3',methods:['Mirrored','1.1× speed']}];
 
-const S={posts:new Map(),outliers:[],styles:[],brain:{},loaded:false,db:null,sample:null,open:null,filter:'reel'};
+const S={posts:new Map(),outliers:[],styles:[],brain:{},loaded:false,db:null,sample:null,mcp:null,open:null,filter:'reel'};
 const flow=p=>FLOWS[p.format]||FLOWS.reel;
 const stepIdx=p=>p.stage==='posted'?flow(p).length:Math.max(0,flow(p).findIndex(s=>s[0]===p.stage));
 const needsYou=p=>p.stage!=='posted'&&(p.ready===true||['idea','film','post'].includes(p.stage)||(p.stage==='script'&&!!p.script)||(p.stage==='slides'&&(p.slides||[]).length>0));
@@ -567,8 +568,8 @@ function renderCalendar(){const now=new Date(),t=ymd(now),per=+S.brain.perDay||1
 
 function renderIdeas(){const o=S.outliers.filter(x=>x.status!=='skipped').sort((a,b)=>(a.status==='used')-(b.status==='used')||String(b.day||'').localeCompare(String(a.day||''))||(b.multiple||0)-(a.multiple||0));
  if(!S.loaded){$('outliers').innerHTML='<p class="mute">Loading…</p>';return}
- if(!o.length){$('outliers').innerHTML=`<div class="empty"><h3>No outliers yet</h3><p class="mute" style="max-width:62ch">Every morning Claude checks your Sandcastles watchlist and lists every reel at 5× its creator's normal or more, with at least 2,500 views. Until then, paste a reel that stopped you on the Today tab and Claude will remake the idea.</p><a href="#today">Go to Today</a></div>`;return}
- $('outliers').innerHTML=`<table class="stack"><thead><tr><th>Account</th><th>×</th><th>Views</th><th>First line</th><th>Your version</th><th></th></tr></thead><tbody>${o.map(x=>`<tr><td><a href="${/^https:\/\//.test(x.url||'')?esc(x.url):'#ideas'}">@${esc(x.account)}</a><div class="small mute">${esc(x.day||'')}</div></td><td class="num"><span class="mult">${x.multiple?(+x.multiple).toFixed(1)+'×':'–'}</span></td><td class="num">${fmtN(x.views)}<div class="small mute">normal ${fmtN(x.normal)}</div></td><td>${esc(x.firstLine||'')}${x.why?`<div class="small mute">${esc(x.why)}</div>`:''}${Array.isArray(x.structure)&&x.structure.length?`<div class="small"><span class="tag">${x.structure.length} beats mapped</span></div>`:''}</td><td>${esc(x.idea||'')}</td><td>${x.status==='used'?'<span class="tag">Started</span>':`<div class="row"><button class="sm pri" data-make="${esc(x._id)}">Make this</button><button class="sm ghost" data-skip="${esc(x._id)}">Skip</button></div>`}</td></tr>`).join('')}</tbody></table>`;
+ if(!o.length){$('outliers').innerHTML=`<div class="empty"><h3>No outliers yet</h3><p class="mute" style="max-width:62ch">Every morning Claude checks your Sandcastles watchlist and lists a few reels at 5× their creator's normal or more, with at least 2,500 views. You pick one; only then is a credit spent. Until then, paste a reel that stopped you on the Today tab and Claude will remake the idea.</p><a href="#today">Go to Today</a></div>`;return}
+ $('outliers').innerHTML=`<table class="stack"><thead><tr><th>Account</th><th>×</th><th>Views</th><th>First line</th><th>Your version</th><th></th></tr></thead><tbody>${o.map(x=>`<tr><td><a href="${/^https:\/\//.test(x.url||'')?esc(x.url):'#ideas'}">@${esc(x.account)}</a><div class="small mute">${esc(x.day||'')}</div></td><td class="num"><span class="mult">${x.multiple?(+x.multiple).toFixed(1)+'×':'–'}</span></td><td class="num">${fmtN(x.views)}<div class="small mute">normal ${fmtN(x.normal)}</div></td><td>${esc(x.firstLine||'')}${x.why?`<div class="small mute">${esc(x.why)}</div>`:''}${Array.isArray(x.structure)&&x.structure.length?`<div class="small"><span class="tag">${x.structure.length} beats mapped</span></div>`:''}</td><td>${esc(x.idea||'')}</td><td>${ideaActions(x)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function renderBrain(){const b=S.brain,map={bHandle:'handle',bNiche:'niche',bViewer:'viewer',bKeyword:'keyword',bOffer:'offer',bPerDay:'perDay',bVoice:'voice',bStories:'stories',bAvoid:'avoid'};
@@ -643,6 +644,7 @@ ${beats||'(no beat map given; use: hook, problem, turning point, proof, lesson, 
 ${x.hookMadlib?'Its hook pattern: '+x.hookMadlib:''}
 Why it worked: ${x.why||''}
 Angle for this creator: ${x.idea||''}
+${Array.isArray(x.angles)&&x.angles.length?'Other angles that fit this creator:\n'+x.angles.map(a=>'- '+a).join('\n'):''}
 
 Rules for the remake:
 - Same beats, same order, similar pace. One to three short lines per beat.
@@ -659,6 +661,51 @@ Return JSON only:
  "caption": Instagram caption under 60 words whose first line repeats the CTA with the keyword}`;
  return askClaude(prompt)}
 const beatNotes=(acct,beats,why)=>'Structure kept from @'+acct+':\n'+(beats||[]).map((b,i)=>`${i+1}. ${b.name}\n${b.lines}`).join('\n\n')+(why?'\n\nWhy it works: '+why:'');
+
+async function makeFromOutlier(x){
+  const id=await createPost({title:x.idea?x.idea.slice(0,60):'Remake: '+(x.firstLine||'').slice(0,50),idea:`${x.idea||''}\n\nOriginal (@${x.account}, ${x.multiple?(+x.multiple).toFixed(1)+'×':''}): ${x.firstLine||''}${x.why?'\nWhy it worked: '+x.why:''}`.trim(),source:'outlier',sourceUrl:x.url||''});
+  if(id){x.status='used';x.post=id;try{await S.db.doc('outliers/'+x._id).update({status:'used',post:id})}catch{}openPost(id);
+   if(Array.isArray(x.structure)&&x.structure.length){$('dStatus').textContent='Claude is remaking it in your story…';
+    try{const r=await draftRemake(x);save(id,{title:String(r.title||'').slice(0,80)||'Remake',hooks:(r.hooks||[]).map(String).slice(0,3),hook:0,script:String(r.script||''),caption:String(r.caption||''),stage:'script',notes:beatNotes(x.account,r.beats,r.why)},true);drawDialog();renderAll();$('dStatus').textContent='Answer the [[questions]] with your real details.'}
+    catch(err){$('dStatus').textContent='Could not draft: '+(err?.message||err)}}}}
+
+/* ---------- Sandcastles: the creator picks, then 1 credit is spent ---------- */
+const isSC=x=>x.source==='sandcastles'&&/^[0-9a-f-]{36}$/.test(x._id);
+function ideaActions(x){const id=esc(x._id),skip=`<button class="sm ghost" data-skip="${id}">Skip</button>`;
+ if(x.status==='used')return '<span class="tag">Started</span>';
+ if(x.status==='analyzing')return `<div class="row"><span class="tag">Mapping its beats…</span><button class="sm ghost" data-check="${id}">Check again</button></div>${x.msg?`<div class="small mute">${esc(x.msg)}</div>`:''}`;
+ if(isSC(x)&&!x.noBeats&&!(Array.isArray(x.structure)&&x.structure.length))return `<div class="row"><button class="sm pri" data-pick="${id}">Pick this · 1 credit</button>${skip}</div>${x.msg?`<div class="small mute">${esc(x.msg)}</div>`:''}`;
+ return `<div class="row"><button class="sm pri" data-make="${id}">Make this</button>${skip}</div>`}
+function mcpWhy(e){const c=e?.code;
+ if(c==='needs_reauth')return 'Reconnect Sandcastles in claude.ai Settings → Connectors, then try again.';
+ if(c==='server_not_connected'||c==='selection_required')return "Sandcastles isn't connected. Check claude.ai Settings → Connectors.";
+ if(c==='approval_required'||c==='not_in_manifest'||c==='consent_required')return 'Allow Sandcastles for this page when Claude asks, then tap again.';
+ if(c==='blocked_by_policy')return 'Sandcastles is not available to this page.';
+ if(c==='tool_error')return 'Sandcastles said: '+String(e.message||'error').slice(0,160);
+ return 'Sandcastles did not answer. Tap Check again in a minute.'}
+async function loadCredits(){if(!S.mcp)return;try{const r=await S.mcp.callTool('Sandcastles','get_credit_usage',{},{cache:false});const p=r.payload||{};
+ if(p.remaining!=null)$('credits').textContent=`${p.remaining} Sandcastles credit${p.remaining==1?'':'s'} left this month${p.next_reset_date?' · resets '+new Date(p.next_reset_date).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}.`}catch{}}
+async function setOutlier(x,patch){Object.assign(x,patch);renderIdeas();try{await S.db.doc('outliers/'+x._id).update(patch)}catch{}}
+async function pickOutlier(x,btn){
+ if(!S.mcp){x.msg='Open this page in Claude to use Sandcastles.';renderIdeas();return}
+ if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='Tap again to spend 1 credit';setTimeout(()=>{if(btn.isConnected){btn.dataset.armed='';btn.textContent='Pick this · 1 credit'}},5000);return}
+ btn.disabled=true;btn.textContent='Spending 1 credit…';x.msg='';
+ try{await S.mcp.callTool('Sandcastles','analyze_video',{video_uuid:x._id},{cache:false})}
+ catch(e){const amb=['server_unavailable','upstream_error','cancelled'].includes(e?.code);
+  if(amb){await setOutlier(x,{status:'analyzing',picked:new Date().toISOString()});x.msg=mcpWhy(e);renderIdeas();return}
+  x.msg=mcpWhy(e);renderIdeas();return}
+ await setOutlier(x,{status:'analyzing',picked:new Date().toISOString()});loadCredits();waitForBeats(x,18)}
+function beatsFrom(p){const a=(p&&(p.video||p).analysis)||{};const ss=a.narrative_structure?.structure_sections||[];
+ return{structure:ss.map(z=>({name:String(z.section_name||''),job:String(z.section_description||''),from:+z.start_second||0,to:+z.end_second||0})).filter(z=>z.name),
+  hookMadlib:String(a.spoken_hook_madlib||''),angles:Object.values(p?.idea?.personalization||{}).map(o=>o&&o.title?`${o.title}: ${o.description||''}`:'').filter(Boolean).slice(0,3),
+  format:String(a.format_reasoning||'').slice(0,400)}}
+async function waitForBeats(x,tries){if(!S.mcp){x.msg='Open this page in Claude to use Sandcastles.';renderIdeas();return}x.msg='Sandcastles is mapping its beats. This takes about a minute.';renderIdeas();
+ for(let i=0;i<tries;i++){if(i)await new Promise(r=>setTimeout(r,20000));
+  let p;try{p=(await S.mcp.callTool('Sandcastles','get_video_details',{video_uuid:x._id},{cache:false})).payload}catch(e){x.msg=mcpWhy(e);renderIdeas();return}
+  const v=p?.video||p;if(v&&v.analyzed){const b=beatsFrom(p);if(!b.structure.length){await setOutlier(x,{status:'new',noBeats:true});return}
+   await setOutlier(x,{status:'new',structure:b.structure,hookMadlib:b.hookMadlib,angles:b.angles});x.msg='';
+   return makeFromOutlier(x)}}
+ x.msg='Still mapping. Tap Check again in a minute.';renderIdeas()}
 
 /* ---------- post dialog ---------- */
 function openPost(id){const p=S.posts.get(id);if(!p)return;S.open=id;$('dStatus').textContent='';drawDialog();if(!$('dlg').open)$('dlg').showModal()}
@@ -742,12 +789,9 @@ $('dBack').onclick=()=>{const p=S.posts.get(S.open);if(!p)return;const f=flow(p)
 /* ---------- page events ---------- */
 document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){openPost(o.dataset.open);return}
  const st=e.target.closest('[data-style]');if(st){openStyle(st.dataset.style);return}
- const mk=e.target.closest('[data-make]');if(mk){const x=S.outliers.find(y=>y._id===mk.dataset.make);if(!x)return;mk.disabled=true;
-  const id=await createPost({title:x.idea?x.idea.slice(0,60):'Remake: '+(x.firstLine||'').slice(0,50),idea:`${x.idea||''}\n\nOriginal (@${x.account}, ${x.multiple?(+x.multiple).toFixed(1)+'×':''}): ${x.firstLine||''}${x.why?'\nWhy it worked: '+x.why:''}`.trim(),source:'outlier',sourceUrl:x.url||''});
-  if(id){try{await S.db.doc('outliers/'+x._id).update({status:'used',post:id})}catch{}openPost(id);
-   if(Array.isArray(x.structure)&&x.structure.length){$('dStatus').textContent='Claude is remaking it in your story…';
-    try{const r=await draftRemake(x);save(id,{title:String(r.title||'').slice(0,80)||'Remake',hooks:(r.hooks||[]).map(String).slice(0,3),hook:0,script:String(r.script||''),caption:String(r.caption||''),stage:'script',notes:beatNotes(x.account,r.beats,r.why)},true);drawDialog();renderAll();$('dStatus').textContent='Answer the [[questions]] with your real details.'}
-    catch(err){$('dStatus').textContent='Could not draft: '+(err?.message||err)}}}return}
+ const mk=e.target.closest('[data-make]');if(mk){const x=S.outliers.find(y=>y._id===mk.dataset.make);if(x){mk.disabled=true;await makeFromOutlier(x)}return}
+ const pk=e.target.closest('[data-pick]');if(pk){const x=S.outliers.find(y=>y._id===pk.dataset.pick);if(x)pickOutlier(x,pk);return}
+ const ck=e.target.closest('[data-check]');if(ck){const x=S.outliers.find(y=>y._id===ck.dataset.check);if(x){ck.disabled=true;waitForBeats(x,1)}return}
  const sk=e.target.closest('[data-skip]');if(sk){const x=S.outliers.find(y=>y._id===sk.dataset.skip);if(x){x.status='skipped';renderIdeas();try{await S.db.doc('outliers/'+x._id).update({status:'skipped'})}catch{}}}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.fill&&t.value){save(t.value,{date:t.dataset.fill},true);renderAll()}
  if(t.name==='pf'){S.filter=t.value;renderBoard()}});
@@ -790,6 +834,7 @@ route();
  db.collection('styles').onSnapshot(snap=>{S.styles=snap.docs.map(d=>({...d.data(),_id:d.id}));renderBrain()},fail);
  db.doc('brain/profile').onSnapshot(snap=>{S.brain=snap.exists?{...snap.data()}:{};renderAll()},fail);
 })();
+(async()=>{const m=await window.claude?.use?.('mcp');S.mcp=m;renderIdeas();loadCredits()})();
 (async()=>{const s=await window.claude?.use?.('sample');S.sample=s;if(!s){$('draftIdea').hidden=true;document.querySelectorAll('[data-ai]').forEach(b=>b.hidden=true)}})();
 }
 </script>

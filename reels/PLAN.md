@@ -28,7 +28,7 @@ Nothing is posted without your OK.
 
 ### A0. Sandcastles (main outlier source, added Dec 18, 2026)
 Sandcastles is connected to Claude as a connector (Starter plan, workspace "My Workspace").
-- Each 7:00 run calls `search_my_videos` on the Sandcastles watchlist (your 7 accounts from `brand/watchlist.txt`): last 14 days, sorted by outlier score, kept if outlier ≥ 5 and views ≥ 2,500. These creators are closer to your size, so the views floor is low. A near-miss with big views on your exact topic can still be listed and marked as below the bar.
+- Each 7:00 run calls `search_my_videos` (free) on the Sandcastles watchlist, and never `analyze_video`; spending is your choice on the dashboard (see A1). It runs (your 7 accounts from `brand/watchlist.txt`): last 14 days, sorted by outlier score, kept if outlier ≥ 5 and views ≥ 2,500. These creators are closer to your size, so the views floor is low. A near-miss with big views on your exact topic can still be listed and marked as below the bar.
 - Sandcastles returns hook type, format, topic and summary for free, so Claude writes the "why it worked" and "your version" without spending credits.
 - Analysis credits (10 a month on Starter) are only spent on the one video that becomes the day's post, when its full transcript and structure are needed.
 - Each pick is written to the dashboard as `outliers/{sandcastles video uuid}` with `source: "sandcastles"`.
@@ -37,7 +37,7 @@ Sandcastles is connected to Claude as a connector (Starter plan, workspace "My W
 
 ### A1. Remake: keep the structure, tell your story (added Dec 18, 2026)
 The point of an outlier is its shape, not its words.
-1. **Map the beats.** For the day's pick, Claude spends 1 Sandcastles credit (`analyze_video`) to get its beat map: each section's job and timing, plus the hook pattern. That is about 10 picks a month on Starter. On days without credits, Claude infers the beats from the free summary and hook type, and marks them as estimated.
+1. **You choose, then a credit is spent.** The 7:00 run never spends credits. It lists 3 to 5 options on the Ideas page using Sandcastles' free fields (views, outlier ×, hook type, summary). You tap **Pick this · 1 credit** (twice, to confirm) and the dashboard itself calls Sandcastles through your connector: `analyze_video` (1 credit), then `get_video_details` every 20 seconds until the beat map is ready (about a minute). Credits left this month show on the Ideas page. A pick whose map is still running shows **Check again**.
 2. **Store only the shape.** The outlier doc gets `structure: [{name, job, from, to}]` and `hookMadlib`. Jobs are written in Claude's own words; the original transcript is never stored.
 3. **Rewrite as yours.** "Make this" on the Ideas page asks Claude for the same beats in the same order and pace, filled only with your true stories, numbers and voice from Brain. Where Brain has nothing true for a beat, Claude writes a `[[question]]` for you to answer instead of inventing. The post lands in Script with 3 hooks, the script, the caption and the beat map in Notes.
 4. **Never copy.** No sentences, facts, numbers, footage or audio from the original.
