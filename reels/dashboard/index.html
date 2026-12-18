@@ -115,11 +115,12 @@ h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-si
 .serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(30px,4.6vw,48px);line-height:1.05;color:rgb(255 255 255/.82);margin-top:4px}
 p{margin:0}a{color:inherit}
 button,input,textarea,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgb(var(--t2)/.30);cursor:pointer;font-weight:600;box-shadow:inset 0 1px 0 rgb(255 255 255/.45)}
-button:hover{background:rgb(255 255 255/.22)}
-button.pri{background:#fff;color:var(--deep);border-color:#fff;box-shadow:0 6px 18px rgb(20 40 110/.25)}
-button.pri:hover{background:#f2f6ff}
-button.ghost{background:transparent;box-shadow:none}
+button,a.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgb(var(--t2)/.30);cursor:pointer;font-weight:600;box-shadow:inset 0 1px 0 rgb(255 255 255/.45)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+button:hover,a.btn:hover{background:rgb(255 255 255/.22)}
+button.pri,a.btn.pri{background:#fff;color:var(--deep);border-color:#fff;box-shadow:0 6px 18px rgb(20 40 110/.25)}
+button.pri:hover,a.btn.pri:hover{background:#f2f6ff}
+button.ghost,a.btn.ghost{background:transparent;box-shadow:none}
 button.sm{min-height:36px;padding:0 14px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -227,6 +228,35 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
+
+
+/* ideas: reel cards + viewer */
+.reels{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.reel{display:flex;flex-direction:column;gap:8px;padding:10px}
+.cover{position:relative;display:block;width:100%;aspect-ratio:9/16;max-height:360px;border-radius:16px;overflow:hidden;padding:0;border:1px solid rgb(255 255 255/.4);
+ background:linear-gradient(160deg,rgb(var(--iri1)/.55),rgb(var(--iri3)/.45));box-shadow:0 8px 22px rgb(10 20 60/.25);cursor:pointer}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover img~.fl{display:none}
+.cover .fl{position:absolute;inset:auto 12px 44px;font-weight:600;font-size:17px;line-height:1.25;text-align:left;text-shadow:0 1px 8px rgb(0 0 0/.6)}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(0 0 0/.15),transparent 30%,transparent 60%,rgb(0 0 0/.55))}
+.play{position:absolute;z-index:1;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:grid;place-items:center;
+ background:rgb(255 255 255/.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgb(255 255 255/.7);transition:transform .15s}
+.play::before{content:"";margin-left:5px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
+.cover:hover .play,.cover:focus-visible .play{transform:scale(1.08)}
+.cover .badge{position:absolute;z-index:1;top:10px;left:10px;padding:3px 9px;border-radius:99px;font-weight:700;font-size:14px;background:rgb(0 0 0/.42);color:#fff}
+.cover .vw{position:absolute;z-index:1;left:12px;bottom:12px;font-size:13px;font-weight:600}
+.reel .rwho{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.reel .idea{font-size:14px}
+#vdlg{margin:auto;height:fit-content;max-height:min(92vh,100%);width:min(900px,100%);border-radius:28px}
+.vgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;padding:18px max(3vw,16px) 22px;overflow:auto;max-height:min(92vh,100%)}
+#vdlg .cover{max-height:min(72vh,600px)}
+#vdlg .play{width:76px;height:76px;margin:-38px 0 0 -38px}
+.vgrid h3{margin:14px 0 2px;font-size:15px}.vgrid h3+p{margin:0}
+.beats{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.beats li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;font-size:14px}
+.beats b{display:block}
+@media(max-width:640px){.vgrid{grid-template-columns:minmax(0,1fr)}#vClose{position:absolute;z-index:3;top:12px;right:12px;background:rgb(0 0 0/.45)}#vdlg .cover{max-height:56vh;max-width:320px;margin:0 auto}.reels{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}}
+@media(prefers-reduced-motion:reduce){.play{transition:none}}
 
 /* dialogs */
 dialog{border:1px solid rgb(255 255 255/.5);padding:0;width:min(860px,100%);max-width:100%;max-height:100%;height:100%;margin:0 0 0 auto;color:#fff;
@@ -472,6 +502,8 @@ dialog::backdrop{background:rgb(16 30 80/.28)}
  </footer>
 </div></dialog>
 
+<dialog id="vdlg" aria-labelledby="vTitle"><div class="vgrid" id="vBody"></div></dialog>
+
 <dialog id="sdlg" aria-labelledby="sName" style="width:min(640px,100%)"><div class="dlg">
  <header><input class="ttl" id="sName" aria-label="Style name" placeholder="Style name"><button class="ghost sm" id="sClose" autofocus>Close</button></header>
  <div class="body">
@@ -566,10 +598,14 @@ function renderCalendar(){const now=new Date(),t=ymd(now),per=+S.brain.perDay||1
   return `<div class="day ${s===t?'today-row':''}"><div class="dt">${DOW[d.getDay()]}<b>${MON[d.getMonth()]} ${d.getDate()}</b></div><div class="list">${ps.map(card).join('')}${open?`<div class="slot"><span class="mute small">Open slot</span>${ready.length?`<select aria-label="Put a post on ${esc(dayLabel(s))}" data-fill="${s}" style="width:auto;max-width:100%"><option value="">Put a post here…</option>${ready.map(p=>`<option value="${esc(p._id)}">${esc(p.title||'Untitled')}</option>`).join('')}</select>`:'<a class="small" href="#today">Add an idea</a>'}</div>`:''}</div></div>`}).join('');
 }
 
-function renderIdeas(){const o=S.outliers.filter(x=>x.status!=='skipped').sort((a,b)=>(a.status==='used')-(b.status==='used')||String(b.day||'').localeCompare(String(a.day||''))||(b.multiple||0)-(a.multiple||0));
+function renderIdeas(){if($('vdlg')?.open)drawViewer();const o=S.outliers.filter(x=>x.status!=='skipped').sort((a,b)=>(a.status==='used')-(b.status==='used')||String(b.day||'').localeCompare(String(a.day||''))||(b.multiple||0)-(a.multiple||0));
  if(!S.loaded){$('outliers').innerHTML='<p class="mute">Loading…</p>';return}
  if(!o.length){$('outliers').innerHTML=`<div class="empty"><h3>No outliers yet</h3><p class="mute" style="max-width:62ch">Every morning Claude checks your Sandcastles watchlist and lists a few reels at 5× their creator's normal or more, with at least 2,500 views. You pick one; only then is a credit spent. Until then, paste a reel that stopped you on the Today tab and Claude will remake the idea.</p><a href="#today">Go to Today</a></div>`;return}
- $('outliers').innerHTML=`<table class="stack"><thead><tr><th>Account</th><th>×</th><th>Views</th><th>First line</th><th>Your version</th><th></th></tr></thead><tbody>${o.map(x=>`<tr><td><a href="${/^https:\/\//.test(x.url||'')?esc(x.url):'#ideas'}">@${esc(x.account)}</a><div class="small mute">${esc(x.day||'')}</div></td><td class="num"><span class="mult">${x.multiple?(+x.multiple).toFixed(1)+'×':'–'}</span></td><td class="num">${fmtN(x.views)}<div class="small mute">normal ${fmtN(x.normal)}</div></td><td>${esc(x.firstLine||'')}${x.why?`<div class="small mute">${esc(x.why)}</div>`:''}${Array.isArray(x.structure)&&x.structure.length?`<div class="small"><span class="tag">${x.structure.length} beats mapped</span></div>`:''}</td><td>${esc(x.idea||'')}</td><td>${ideaActions(x)}</td></tr>`).join('')}</tbody></table>`;
+ $('outliers').innerHTML=`<div class="reels">${o.map(x=>`<div class="card reel">${coverHTML(x)}
+  <div class="rwho"><a href="${igUrl(x)||'#ideas'}">@${esc(x.account)}</a><span class="small mute">${esc(x.day||'')}</span></div>
+  <div class="idea"><b>Your version:</b> ${esc(x.idea||'')}</div>
+  ${Array.isArray(x.structure)&&x.structure.length?`<div><span class="tag">${x.structure.length} beats mapped</span></div>`:''}
+  ${ideaActions(x)}</div>`).join('')}</div>`;
 }
 
 function renderBrain(){const b=S.brain,map={bHandle:'handle',bNiche:'niche',bViewer:'viewer',bKeyword:'keyword',bOffer:'offer',bPerDay:'perDay',bVoice:'voice',bStories:'stories',bAvoid:'avoid'};
@@ -663,12 +699,35 @@ Return JSON only:
 const beatNotes=(acct,beats,why)=>'Structure kept from @'+acct+':\n'+(beats||[]).map((b,i)=>`${i+1}. ${b.name}\n${b.lines}`).join('\n\n')+(why?'\n\nWhy it works: '+why:'');
 
 async function makeFromOutlier(x){
+ if($('vdlg').open)$('vdlg').close();
   const id=await createPost({title:x.idea?x.idea.slice(0,60):'Remake: '+(x.firstLine||'').slice(0,50),idea:`${x.idea||''}\n\nOriginal (@${x.account}, ${x.multiple?(+x.multiple).toFixed(1)+'×':''}): ${x.firstLine||''}${x.why?'\nWhy it worked: '+x.why:''}`.trim(),source:'outlier',sourceUrl:x.url||''});
   if(id){x.status='used';x.post=id;try{await S.db.doc('outliers/'+x._id).update({status:'used',post:id})}catch{}openPost(id);
    if(Array.isArray(x.structure)&&x.structure.length){$('dStatus').textContent='Claude is remaking it in your story…';
     try{const r=await draftRemake(x);save(id,{title:String(r.title||'').slice(0,80)||'Remake',hooks:(r.hooks||[]).map(String).slice(0,3),hook:0,script:String(r.script||''),caption:String(r.caption||''),stage:'script',notes:beatNotes(x.account,r.beats,r.why)},true);drawDialog();renderAll();$('dStatus').textContent='Answer the [[questions]] with your real details.'}
     catch(err){$('dStatus').textContent='Could not draft: '+(err?.message||err)}}}}
 
+
+/* ---------- reel covers + viewer ---------- */
+const igUrl=x=>/^https:\/\/(www\.)?instagram\.com\//.test(x.url||'')?esc(x.url):'';
+const thumbSrc=x=>/^[0-9a-f-]{36}$/.test(x._id||'')?`thumbs/${x._id}.jpg`:'';
+function coverHTML(x,big){const t=thumbSrc(x);
+ return `<button class="cover" data-watch="${esc(x._id)}" aria-label="Watch @${esc(x.account)}'s reel">${t?`<img src="${t}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="fl">${esc(x.firstLine||'')}</span>
+  <span class="badge">${x.multiple?(+x.multiple).toFixed(1)+'×':'–'}</span><span class="play" aria-hidden="true"></span><span class="vw">${fmtN(x.views)} views · normal ${fmtN(x.normal)}</span></button>`}
+function openViewer(id){const x=S.outliers.find(y=>y._id===id);if(!x)return;S.viewing=id;drawViewer();if(!$('vdlg').open)$('vdlg').showModal()}
+function drawViewer(){const x=S.outliers.find(y=>y._id===S.viewing);if(!x)return;const ig=igUrl(x),sc=isSC(x)?`https://app.sandcastles.ai/video/${esc(x._id)}`:'';
+ const st=Array.isArray(x.structure)?x.structure:[];
+ $('vBody').innerHTML=`<div>${ig?`<a class="cover" href="${ig}" target="_blank" rel="noopener" aria-label="Watch on Instagram">${thumbSrc(x)?`<img src="${thumbSrc(x)}" alt="" onerror="this.remove()">`:''}<span class="fl">${esc(x.firstLine||'')}</span><span class="badge">${x.multiple?(+x.multiple).toFixed(1)+'×':'–'}</span><span class="play" aria-hidden="true"></span><span class="vw">${fmtN(x.views)} views</span></a>`:coverHTML(x)}</div>
+ <div>
+  <div class="row" style="justify-content:space-between;align-items:start"><h2 id="vTitle" style="margin:0">@${esc(x.account)}</h2><button class="ghost sm" id="vClose" autofocus>Close</button></div>
+  <p class="small mute" style="margin:2px 0 12px">${esc(x.day||'')} · ${fmtN(x.views)} views, ${x.multiple?(+x.multiple).toFixed(1)+'×':'–'} its normal of ${fmtN(x.normal)}</p>
+  <div class="row">${ig?`<a class="btn pri" href="${ig}" target="_blank" rel="noopener">Watch on Instagram</a>`:''}${sc?`<a class="btn ghost" href="${sc}" target="_blank" rel="noopener">Open in Sandcastles</a>`:''}</div>
+  <p class="small mute" style="margin:6px 0 14px">Opens in Instagram. The dashboard can't play other sites' videos inside it.</p>
+  <h3>First line</h3><p>${esc(x.firstLine||'')}</p>
+  ${x.why?`<h3>Why it worked</h3><p>${esc(x.why)}</p>`:''}
+  <h3>Your version</h3><p>${esc(x.idea||'')}</p>
+  ${st.length?`<h3>Its beats</h3><ol class="beats">${st.map(b=>`<li><span class="mute small">${b.to?`${b.from||0}–${b.to}s`:''}</span><span><b>${esc(b.name)}</b>${esc(b.job||'')}</span></li>`).join('')}</ol>`:''}
+  <div style="margin-top:16px">${ideaActions(x)}</div>
+ </div>`}
 /* ---------- Sandcastles: the creator picks, then 1 credit is spent ---------- */
 const isSC=x=>x.source==='sandcastles'&&/^[0-9a-f-]{36}$/.test(x._id);
 function ideaActions(x){const id=esc(x._id),skip=`<button class="sm ghost" data-skip="${id}">Skip</button>`;
@@ -790,6 +849,8 @@ $('dBack').onclick=()=>{const p=S.posts.get(S.open);if(!p)return;const f=flow(p)
 document.addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){openPost(o.dataset.open);return}
  const st=e.target.closest('[data-style]');if(st){openStyle(st.dataset.style);return}
  const mk=e.target.closest('[data-make]');if(mk){const x=S.outliers.find(y=>y._id===mk.dataset.make);if(x){mk.disabled=true;await makeFromOutlier(x)}return}
+ const vw=e.target.closest('[data-watch]');if(vw){openViewer(vw.dataset.watch);return}
+ if(e.target.id==='vClose'||e.target.id==='vdlg'){$('vdlg').close();return}
  const pk=e.target.closest('[data-pick]');if(pk){const x=S.outliers.find(y=>y._id===pk.dataset.pick);if(x)pickOutlier(x,pk);return}
  const ck=e.target.closest('[data-check]');if(ck){const x=S.outliers.find(y=>y._id===ck.dataset.check);if(x){ck.disabled=true;waitForBeats(x,1)}return}
  const sk=e.target.closest('[data-skip]');if(sk){const x=S.outliers.find(y=>y._id===sk.dataset.skip);if(x){x.status='skipped';renderIdeas();try{await S.db.doc('outliers/'+x._id).update({status:'skipped'})}catch{}}}});
